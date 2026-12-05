@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>أوقات الصلاة والطقس | إسطنبول - حلب - موقعي</title>
+  <title>أوقات الصلاة والطقس والعملات</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
@@ -11,7 +11,7 @@
 </head>
 <body>
   <header class="app-header">
-    <h1>🕌 أوقات الصلاة والطقس</h1>
+    <h1>🕌 أوقات الصلاة والطقس والعملات</h1>
     <p class="subtitle">إسطنبول • حلب • موقعك الحالي</p>
   </header>
 
@@ -19,12 +19,15 @@
     <!-- سيتم توليد البطاقات هنا بواسطة JavaScript -->
   </main>
 
+  <!-- حاوية بطاقة العملات -->
+  <div id="currencyCardContainer" class="currency-wrapper"></div>
+
   <footer class="app-footer">
-    <p>تحديث تلقائي كل دقيقة للوقت • كل 10 دقائق للطقس</p>
+    <p>تحديث تلقائي: الوقت كل دقيقة • الطقس والعملات كل 10 دقائق</p>
   </footer>
 
   <!-- مكتبة Adhan لحساب أوقات الصلاة -->
-<script src="https://unpkg.com/adhan/lib/bundles/adhan.umd.min.js"></script>
+  <script src="https://unpkg.com/adhan/lib/bundles/adhan.umd.min.js"></script>
   <script src="script.js"></script>
 </body>
 </html>

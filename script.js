@@ -321,42 +321,91 @@ document.addEventListener('DOMContentLoaded', init);
 // ============================================
 // إضافة لوحة الألوان (آمنة ومستقلة تماماً)
 // ============================================
+// ============================================
+// إضافة لوحة الألوان (تطبيق مباشر للألوان)
+// ============================================
 (function() {
   window.addEventListener('load', () => {
     const predefinedThemes = [
-      { name: 'كريمي وذهبي', vars: { '--bg': '#302116', '--bg-soft': '#3b291b', '--card-bg': '#fff6df', '--card-border': '#b69a59', '--text': '#382719', '--text-muted': '#806b4d', '--accent': '#8b6235', '--gold': '#c6a85d', '--cream': '#f5e7bd' } },
-      { name: 'أزرق ليلي', vars: { '--bg': '#0f172a', '--bg-soft': '#1e293b', '--card-bg': '#f8fafc', '--card-border': '#94a3b8', '--text': '#1e293b', '--text-muted': '#64748b', '--accent': '#3b82f6', '--gold': '#60a5fa', '--cream': '#dbeafe' } },
-      { name: 'أخضر زمردي', vars: { '--bg': '#064e3b', '--bg-soft': '#065f46', '--card-bg': '#f0fdf4', '--card-border': '#86efac', '--text': '#064e3b', '--text-muted': '#4b5563', '--accent': '#10b981', '--gold': '#34d399', '--cream': '#d1fae5' } },
-      { name: 'بنفسجي ملكي', vars: { '--bg': '#2e1065', '--bg-soft': '#4c1d95', '--card-bg': '#faf5ff', '--card-border': '#d8b4fe', '--text': '#4c1d95', '--text-muted': '#6b7280', '--accent': '#8b5cf6', '--gold': '#a78bfa', '--cream': '#ede9fe' } },
-      { name: 'وردي ناعم', vars: { '--bg': '#831843', '--bg-soft': '#9d174d', '--card-bg': '#fff1f2', '--card-border': '#fda4af', '--text': '#881337', '--text-muted': '#6b7280', '--accent': '#ec4899', '--gold': '#f472b6', '--cream': '#fce7f3' } },
-      { name: 'داكن كلاسيكي', vars: { '--bg': '#111827', '--bg-soft': '#1f2937', '--card-bg': '#374151', '--card-border': '#4b5563', '--text': '#f3f4f6', '--text-muted': '#9ca3af', '--accent': '#f59e0b', '--gold': '#fbbf24', '--cream': '#fde68a' } }
+      { name: 'كريمي وذهبي', bg: '#302116', card: '#fff6df', border: '#b69a59', text: '#382719', textMuted: '#806b4d', accent: '#8b6235', gold: '#c6a85d' },
+      { name: 'أزرق ليلي', bg: '#0f172a', card: '#f8fafc', border: '#94a3b8', text: '#1e293b', textMuted: '#64748b', accent: '#3b82f6', gold: '#60a5fa' },
+      { name: 'أخضر زمردي', bg: '#064e3b', card: '#f0fdf4', border: '#86efac', text: '#064e3b', textMuted: '#4b5563', accent: '#10b981', gold: '#34d399' },
+      { name: 'بنفسجي ملكي', bg: '#2e1065', card: '#faf5ff', border: '#d8b4fe', text: '#4c1d95', textMuted: '#6b7280', accent: '#8b5cf6', gold: '#a78bfa' },
+      { name: 'وردي ناعم', bg: '#831843', card: '#fff1f2', border: '#fda4af', text: '#881337', textMuted: '#6b7280', accent: '#ec4899', gold: '#f472b6' },
+      { name: 'داكن كلاسيكي', bg: '#111827', card: '#374151', border: '#4b5563', text: '#f3f4f6', textMuted: '#9ca3af', accent: '#f59e0b', gold: '#fbbf24' }
     ];
 
-    const root = document.documentElement;
+    // دالة تطبيق الثيم مباشرة على العناصر لضمان التغيير
+    function applyTheme(theme) {
+      // 1. تغيير المتغيرات (لمن يستخدمها)
+      const root = document.documentElement;
+      root.style.setProperty('--bg', theme.bg);
+      root.style.setProperty('--bg-soft', theme.bg);
+      root.style.setProperty('--card-bg', theme.card);
+      root.style.setProperty('--card-border', theme.border);
+      root.style.setProperty('--text', theme.text);
+      root.style.setProperty('--text-muted', theme.textMuted);
+      root.style.setProperty('--accent', theme.accent);
+      root.style.setProperty('--gold', theme.gold);
 
-    function applyTheme(themeVars) {
-      for (const [key, value] of Object.entries(themeVars)) {
-        root.style.setProperty(key, value);
-      }
-      localStorage.setItem('appThemeVars', JSON.stringify(themeVars));
+      // 2. تغيير الخلفية الرئيسية للصفحة
+      document.body.style.setProperty('background', `linear-gradient(135deg, ${theme.bg} 0%, ${theme.bg} 100%)`, 'important');
+      document.body.style.setProperty('color', theme.text, 'important');
+
+      // 3. تغيير البطاقات والهيدر والفوتر
+      const cards = document.querySelectorAll('.card, .currency-card, .app-header, .app-footer, .currency-wrapper');
+      cards.forEach(el => {
+        el.style.setProperty('background', theme.card, 'important');
+        el.style.setProperty('border-color', theme.border, 'important');
+        el.style.setProperty('color', theme.text, 'important');
+      });
+
+      // 4. تغيير النصوص والعناوين
+      const texts = document.querySelectorAll('h1, h2, h3, .card-title, .currency-title, .time-main, .weather-temp, .prayer-title');
+      texts.forEach(el => {
+        el.style.setProperty('color', theme.accent, 'important');
+      });
+
+      // 5. تغيير النصوص الثانوية
+      const mutedTexts = document.querySelectorAll('.subtitle, .time-label, .time-secondary, .date-line, .weather-desc, .prayer-item .name, .currency-pair');
+      mutedTexts.forEach(el => {
+        el.style.setProperty('color', theme.textMuted, 'important');
+      });
+
+      // 6. تغيير الصناديق الداخلية (مثل وقت الصلاة والطقس)
+      const boxes = document.querySelectorAll('.card-time, .date-block, .weather-block, .prayer-block, .currency-item');
+      boxes.forEach(el => {
+        el.style.setProperty('background', theme.bg + '20', 'important'); // لون شفاف قليلاً
+        el.style.setProperty('border-color', theme.border, 'important');
+      });
+
+      // 7. تغيير الحدود
+      const borders = document.querySelectorAll('.card-header');
+      borders.forEach(el => {
+        el.style.setProperty('border-bottom-color', theme.border, 'important');
+      });
+
+      // حفظ الثيم
+      localStorage.setItem('appTheme', JSON.stringify(theme));
     }
 
     function initThemePanel() {
       if (document.getElementById('themeToggleBtn')) return;
 
+      // زر اللوحة
       const toggleBtn = document.createElement('button');
       toggleBtn.id = 'themeToggleBtn';
       toggleBtn.innerHTML = '🎨';
-      toggleBtn.title = 'تغيير الألوان';
       toggleBtn.style.cssText = `
         position: fixed; bottom: 20px; left: 20px; width: 55px; height: 55px;
-        border-radius: 50%; background: var(--accent); color: #fff;
-        border: 2px solid var(--gold); cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+        border-radius: 50%; background: #8b6235; color: #fff;
+        border: 2px solid #c6a85d; cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.3);
         display: flex; align-items: center; justify-content: center;
         font-size: 24px; z-index: 9999; transition: transform 0.2s;
       `;
       document.body.appendChild(toggleBtn);
 
+      // الخلفية المعتمة
       const overlay = document.createElement('div');
       overlay.id = 'themeOverlay';
       overlay.style.cssText = `
@@ -366,33 +415,35 @@ document.addEventListener('DOMContentLoaded', init);
       `;
       document.body.appendChild(overlay);
 
+      // اللوحة
       const panel = document.createElement('div');
       panel.id = 'themePanel';
       panel.style.cssText = `
         position: fixed; top: 0; left: -340px; width: 320px; height: 100vh;
-        background: var(--card-bg); color: var(--text); box-shadow: 2px 0 15px rgba(0,0,0,0.3);
+        background: #fff6df; color: #382719; box-shadow: 2px 0 15px rgba(0,0,0,0.3);
         z-index: 9999; transition: left 0.3s ease-in-out; overflow-y: auto;
-        padding: 20px; border-right: 1px solid var(--card-border); font-family: 'Cairo', sans-serif;
+        padding: 20px; border-right: 1px solid #b69a59; font-family: 'Cairo', sans-serif;
       `;
       panel.innerHTML = `
-        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; padding-bottom:10px; border-bottom:2px solid var(--gold);">
-          <h2 style="font-size:1.1rem; margin:0; color:var(--text);">🎨 ألوان التطبيق</h2>
-          <button id="closePanelBtn" style="background:none; border:none; font-size:1.5rem; cursor:pointer; color:var(--text);">✕</button>
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:20px; padding-bottom:10px; border-bottom:2px solid #c6a85d;">
+          <h2 style="font-size:1.1rem; margin:0; color:#382719;">🎨 ألوان التطبيق</h2>
+          <button id="closePanelBtn" style="background:none; border:none; font-size:1.5rem; cursor:pointer; color:#382719;">✕</button>
         </div>
-        <div style="font-size:0.9rem; font-weight:700; margin:15px 0 10px 0; color:var(--text-muted);">ثيمات جاهزة:</div>
+        <div style="font-size:0.9rem; font-weight:700; margin:15px 0 10px 0; color:#806b4d;">ثيمات جاهزة:</div>
         <div id="themesGrid" style="display:grid; grid-template-columns:repeat(2, 1fr); gap:10px;"></div>
       `;
       document.body.appendChild(panel);
 
+      // أزرار الثيمات
       const themesGrid = panel.querySelector('#themesGrid');
       predefinedThemes.forEach((theme) => {
         const swatch = document.createElement('div');
         swatch.style.cssText = `
           height: 60px; border-radius: 8px; cursor: pointer; display: flex;
           align-items: center; justify-content: center; font-size: 0.8rem; font-weight: bold;
-          color: ${theme.vars['--bg'] === '#111827' ? '#fff' : theme.vars['--card-bg']};
-          background: linear-gradient(135deg, ${theme.vars['--accent']} 50%, ${theme.vars['--bg']} 50%);
-          text-shadow: 0 1px 2px rgba(0,0,0,0.5); transition: transform 0.2s; border: 1px solid rgba(255,255,255,0.2);
+          color: #fff;
+          background: linear-gradient(135deg, ${theme.accent} 50%, ${theme.bg} 50%);
+          text-shadow: 0 1px 2px rgba(0,0,0,0.8); transition: transform 0.2s; border: 1px solid rgba(255,255,255,0.2);
         `;
         swatch.innerText = theme.name;
         
@@ -400,13 +451,14 @@ document.addEventListener('DOMContentLoaded', init);
         swatch.onmouseleave = () => swatch.style.transform = 'scale(1)';
         
         swatch.addEventListener('click', () => {
-          applyTheme(theme.vars);
+          applyTheme(theme);
           Array.from(themesGrid.children).forEach(c => c.style.border = '1px solid rgba(255,255,255,0.2)');
-          swatch.style.border = '2px solid var(--gold)';
+          swatch.style.border = '2px solid #fff';
         });
         themesGrid.appendChild(swatch);
       });
 
+      // فتح وإغلاق
       toggleBtn.addEventListener('click', () => {
         panel.style.left = '0';
         overlay.style.display = 'block';
@@ -422,9 +474,12 @@ document.addEventListener('DOMContentLoaded', init);
       panel.querySelector('#closePanelBtn').addEventListener('click', closePanel);
       overlay.addEventListener('click', closePanel);
 
-      const savedVars = localStorage.getItem('appThemeVars');
-      if (savedVars) {
-        applyTheme(JSON.parse(savedVars));
+      // استرجاع الثيم المحفوظ أو تطبيق الافتراضي
+      const savedTheme = localStorage.getItem('appTheme');
+      if (savedTheme) {
+        applyTheme(JSON.parse(savedTheme));
+      } else {
+        applyTheme(predefinedThemes[0]);
       }
     }
 

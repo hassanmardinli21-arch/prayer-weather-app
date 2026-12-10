@@ -213,10 +213,10 @@ async function fetchCurrencyRates() {
     const data = await res.json();
     const rates = data.usd;
 
-    const tryRate = rates.try;
-    const eurRate = rates.eur;
-    const sarRate = rates.sar;
-    const sypRate = rates.syp || 13000;
+    const tryRate = rates.try; // ليرة تركية
+    const eurRate = rates.eur; // يورو
+    const sarRate = rates.sar; // ريال سعودي
+    const sypRate = rates.syp || 13000; // ليرة سورية (تقديري للسوق الموازي)
 
     return {
       usdToTry: tryRate.toFixed(2),
@@ -308,6 +308,7 @@ async function init() {
   const currencyRates = await fetchCurrencyRates();
   renderCurrencyCard(currencyRates);
 
+  // تحديث تلقائي كل دقيقة
   setInterval(async () => {
     await renderApp();
     const newRates = await fetchCurrencyRates();
@@ -316,61 +317,3 @@ async function init() {
 }
 
 document.addEventListener('DOMContentLoaded', init);
-
-// ============================================
-// بوصلة القبلة (Qibla Compass)
-// ============================================
-(function() {
-  const KAABA_LAT = 21.4225;
-  const KAABA_LON = 39.8262;
-
-  function calculateQiblaAngle(lat, lon) {
-    const phiK = KAABA_LAT * Math.PI / 180.0;
-    const lambdaK = KAABA_LON * Math.PI / 180.0;
-    const phi = lat * Math.PI / 180.0;
-    const lambda = lon * Math.PI / 180.0;
-    
-    const y = Math.sin(lambdaK - lambda);
-    const x = Math.cos(phi) * Math.tan(phiK) - Math.sin(phi) * Math.cos(lambdaK - lambda);
-    
-    let angle = Math.atan2(y, x) * 180.0 / Math.PI;
-    return (angle + 360) % 360;
-  }
-
-  function updateCompass(lat, lon) {
-    const angle = calculateQiblaAngle(lat, lon);
-    document.getElementById('qiblaAngle').textContent = angle.toFixed(1);
-    const needle = document.getElementById('qiblaNeedle');
-    needle.style.transform = `rotate(${angle}deg)`;
-  }
-
-  window.addEventListener('load', () => {
-    const qiblaBtn = document.getElementById('qiblaBtn');
-    const modal = document.getElementById('qiblaModal');
-    const closeBtn = document.querySelector('.close-qibla');
-
-    if (!qiblaBtn || !modal) return;
-
-    qiblaBtn.addEventListener('click', () => {
-      modal.classList.add('show');
-      
-      if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-          (pos) => updateCompass(pos.coords.latitude, pos.coords.longitude),
-          (err) => {
-            console.warn('استخدام إسطنبول كافتراضي.');
-            updateCompass(41.0082, 28.9784);
-          },
-          { enableHighAccuracy: true, timeout: 5000 }
-        );
-      } else {
-        updateCompass(41.0082, 28.9784);
-      }
-    });
-
-    closeBtn.addEventListener('click', () => modal.classList.remove('show'));
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal) modal.classList.remove('show');
-    });
-  });
-})();

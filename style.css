@@ -1,3 +1,4 @@
+/* لوحة ألوان كلاسيكية: كريمي وذهبي وبني */
 * {
   margin: 0;
   padding: 0;
@@ -5,65 +6,79 @@
 }
 
 :root {
-  --bg: #0f172a;
-  --card-bg: #1e293b;
-  --card-border: #334155;
-  --text: #f1f5f9;
-  --text-muted: #94a3b8;
-  --accent: #38bdf8;
-  --accent2: #22c55e;
-  --gold: #fbbf24;
+  --bg: #302116;
+  --bg-soft: #3b291b;
+  --card-bg: #fff6df;
+  --card-border: #b69a59;
+  --text: #382719;
+  --text-muted: #806b4d;
+  --accent: #8b6235;
+  --accent2: #9a713c;
+  --gold: #c6a85d;
+  --cream: #f5e7bd;
+  --cream-light: #fffaf0;
+  --brown-dark: #2b1d12;
+  --shadow: rgba(20, 12, 6, 0.28);
 }
+
+html { min-height: 100%; }
 
 body {
   font-family: 'Cairo', sans-serif;
-  background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+  background:
+    radial-gradient(ellipse at top, rgba(139, 98, 53, 0.22), transparent 55%),
+    linear-gradient(135deg, #3b291b 0%, #24180f 100%);
   color: var(--text);
   min-height: 100vh;
   padding: 20px;
-  line-height: 1.6;
+  line-height: 1.7;
 }
 
 .app-header {
   text-align: center;
-  margin-bottom: 30px;
-  padding: 20px;
+  margin: 0 auto 28px;
+  padding: 22px 20px;
+  max-width: 1300px;
+  background: linear-gradient(135deg, #fff8e7, #f1e1b5);
+  border: 1px solid var(--card-border);
+  border-radius: 18px;
+  box-shadow: 0 8px 24px var(--shadow);
 }
 
 .app-header h1 {
   font-size: 2rem;
-  margin-bottom: 8px;
-  background: linear-gradient(90deg, var(--accent), var(--gold));
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  background-clip: text;
+  margin-bottom: 7px;
+  color: #6f4926;
+  font-weight: 700;
 }
 
 .subtitle {
-  color: var(--text-muted);
+  color: #806b4d;
   font-size: 1rem;
 }
 
 .cards-container {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
   gap: 24px;
   max-width: 1300px;
   margin: 0 auto;
 }
 
-.card {
-  background: var(--card-bg);
+.card,
+.currency-card {
+  background: linear-gradient(145deg, #fff9e9 0%, #f5e9c9 100%);
   border: 1px solid var(--card-border);
   border-radius: 20px;
   padding: 24px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
-  transition: transform 0.2s, box-shadow 0.2s;
+  box-shadow: 0 10px 30px var(--shadow), inset 0 1px 0 rgba(255,255,255,.8);
+  transition: transform .2s ease, box-shadow .2s ease;
 }
 
-.card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 15px 40px rgba(56, 189, 248, 0.15);
+.card:hover,
+.currency-card:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 15px 36px rgba(20, 12, 6, .34);
 }
 
 .card-header {
@@ -72,12 +87,13 @@ body {
   justify-content: space-between;
   margin-bottom: 18px;
   padding-bottom: 14px;
-  border-bottom: 1px solid var(--card-border);
+  border-bottom: 1px solid #cbb77f;
 }
 
 .card-title {
   font-size: 1.4rem;
   font-weight: 700;
+  color: #684522;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -89,19 +105,20 @@ body {
   gap: 6px;
   margin-bottom: 18px;
   padding: 14px;
-  background: rgba(56, 189, 248, 0.08);
+  background: #f1e2b9;
+  border: 1px solid #dfc98e;
   border-radius: 12px;
 }
 
 .time-main {
   font-size: 1.8rem;
   font-weight: 700;
-  color: var(--accent);
+  color: #79502a;
   letter-spacing: 1px;
 }
 
 .time-main .time-label {
-  font-size: 0.85rem;
+  font-size: .85rem;
   color: var(--text-muted);
   font-weight: 400;
   margin-right: 8px;
@@ -113,40 +130,42 @@ body {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .time-secondary .time-value {
-  color: var(--gold);
-  font-weight: 600;
+  color: #8a5a2b;
+  font-weight: 700;
   font-size: 1.1rem;
 }
 
 .date-block {
   margin-bottom: 18px;
   padding: 12px 14px;
-  background: rgba(251, 191, 36, 0.06);
-  border-radius: 12px;
+  background: #fbf0d2;
+  border: 1px solid #e5d4a6;
   border-right: 3px solid var(--gold);
+  border-radius: 12px;
 }
 
 .date-line {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.95rem;
+  font-size: .95rem;
   padding: 3px 0;
+  color: #55412b;
 }
 
-.date-line .icon {
-  font-size: 1.1rem;
-}
+.date-line .icon { font-size: 1.1rem; }
 
 .weather-block {
   margin-bottom: 18px;
   padding: 14px;
-  background: rgba(34, 197, 94, 0.06);
+  background: #f5ebd0;
+  border: 1px solid #e1d0a4;
+  border-right: 3px solid #a88748;
   border-radius: 12px;
-  border-right: 3px solid var(--accent2);
 }
 
 .weather-current {
@@ -156,24 +175,22 @@ body {
   margin-bottom: 10px;
 }
 
-.weather-icon {
-  font-size: 2.5rem;
-}
+.weather-icon { font-size: 2.5rem; }
 
 .weather-temp {
   font-size: 1.6rem;
   font-weight: 700;
-  color: var(--accent2);
+  color: #80602f;
 }
 
 .weather-desc {
-  font-size: 0.95rem;
+  font-size: .95rem;
   color: var(--text-muted);
 }
 
 .weather-forecast {
   display: grid;
-  grid-template-columns: repeat(7, 1fr);
+  grid-template-columns: repeat(7, minmax(0, 1fr));
   gap: 6px;
   margin-top: 12px;
 }
@@ -181,21 +198,20 @@ body {
 .forecast-day {
   text-align: center;
   padding: 8px 4px;
-  background: rgba(255, 255, 255, 0.04);
+  background: #fff9eb;
+  border: 1px solid #e6d8b5;
   border-radius: 8px;
-  font-size: 0.75rem;
+  font-size: .75rem;
+  color: #59452f;
 }
 
 .forecast-day .day-name {
-  color: var(--text-muted);
-  font-weight: 600;
+  color: #806b4d;
+  font-weight: 700;
   margin-bottom: 4px;
 }
 
-.forecast-day .day-icon {
-  font-size: 1.3rem;
-  margin: 4px 0;
-}
+.forecast-day .day-icon { font-size: 1.3rem; margin: 4px 0; }
 
 .forecast-day .day-temps {
   display: flex;
@@ -203,75 +219,58 @@ body {
   gap: 1px;
 }
 
-.forecast-day .temp-max {
-  color: #f87171;
-  font-weight: 700;
-}
-
-.forecast-day .temp-min {
-  color: #60a5fa;
-  font-weight: 600;
-}
+.forecast-day .temp-max { color: #a65336; font-weight: 700; }
+.forecast-day .temp-min { color: #557b8a; font-weight: 700; }
 
 .prayer-block {
   padding: 14px;
-  background: rgba(168, 85, 247, 0.06);
+  background: #f2e5c4;
+  border: 1px solid #ddc995;
+  border-right: 3px solid #98703b;
   border-radius: 12px;
-  border-right: 3px solid #a855f7;
 }
 
 .prayer-title {
   font-size: 1rem;
   font-weight: 700;
   margin-bottom: 10px;
-  color: #c084fc;
+  color: #79502a;
 }
 
 .prayer-list {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 6px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 7px;
 }
 
 .prayer-item {
   display: flex;
   justify-content: space-between;
   align-items: center;
+  gap: 5px;
   padding: 8px 10px;
-  background: rgba(255, 255, 255, 0.04);
+  background: #fff9eb;
+  border: 1px solid #e4d5ae;
   border-radius: 8px;
-  font-size: 0.85rem;
+  font-size: .85rem;
 }
 
-.prayer-item .name {
-  color: var(--text-muted);
-}
-
+.prayer-item .name { color: #806b4d; }
 .prayer-item .time {
   font-weight: 700;
-  color: var(--text);
+  color: #49321d;
   direction: ltr;
 }
 
 .prayer-item.next {
-  background: rgba(56, 189, 248, 0.2);
-  border: 1px solid var(--accent);
+  background: #e7d29a;
+  border: 1px solid #a9823e;
+  box-shadow: inset 0 0 0 1px rgba(255,255,255,.35);
 }
 
-/* ============================================
-   تنسيقات بطاقة العملات
-   ============================================ */
 .currency-wrapper {
   max-width: 1300px;
   margin: 30px auto 0;
-}
-
-.currency-card {
-  background: var(--card-bg);
-  border: 1px solid var(--card-border);
-  border-radius: 20px;
-  padding: 24px;
-  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
 }
 
 .currency-title {
@@ -279,8 +278,8 @@ body {
   font-weight: 700;
   margin-bottom: 20px;
   padding-bottom: 14px;
-  color: var(--gold);
-  border-bottom: 1px solid var(--card-border);
+  color: #79502a;
+  border-bottom: 1px solid #cbb77f;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -293,74 +292,87 @@ body {
 }
 
 .currency-item {
-  background: rgba(255, 255, 255, 0.04);
+  background: #fff9eb;
+  border: 1px solid #e4d5ae;
+  border-right: 3px solid #a88748;
   padding: 14px 18px;
   border-radius: 12px;
   display: flex;
   justify-content: space-between;
   align-items: center;
-  border-right: 3px solid var(--accent2);
-  transition: background 0.2s;
+  gap: 10px;
+  transition: background .2s, transform .2s;
 }
 
 .currency-item:hover {
-  background: rgba(56, 189, 248, 0.1);
+  background: #f0e1b8;
+  transform: translateY(-2px);
 }
 
 .currency-pair {
   font-weight: 600;
-  color: var(--text-muted);
-  font-size: 0.95rem;
+  color: #806b4d;
+  font-size: .95rem;
 }
 
 .currency-value {
-  font-size: 1.25rem;
-  color: var(--accent2);
+  font-size: 1.2rem;
+  color: #79502a;
   font-weight: 700;
   direction: ltr;
+  white-space: nowrap;
 }
 
 .currency-note {
   margin-top: 14px;
-  font-size: 0.8rem;
-  color: var(--text-muted);
+  font-size: .8rem;
+  color: #806b4d;
   text-align: center;
   padding-top: 10px;
-  border-top: 1px dashed var(--card-border);
+  border-top: 1px dashed #cbb77f;
 }
 
 .app-footer {
   text-align: center;
-  margin-top: 40px;
-  padding: 20px;
-  color: var(--text-muted);
-  font-size: 0.85rem;
+  margin: 30px auto 0;
+  padding: 18px;
+  max-width: 1300px;
+  color: #e7d6ad;
+  font-size: .85rem;
 }
 
 .loading {
   text-align: center;
   padding: 40px;
-  color: var(--text-muted);
+  color: #f5e7bd;
   font-size: 1.1rem;
   grid-column: 1 / -1;
 }
 
 .error-box {
-  background: rgba(239, 68, 68, 0.15);
-  border: 1px solid #ef4444;
+  background: #f5dfd4;
+  border: 1px solid #b96d50;
   border-radius: 12px;
   padding: 16px;
-  color: #fca5a5;
+  color: #793b2a;
   text-align: center;
   margin: 20px auto;
   max-width: 600px;
 }
 
-@media (max-width: 600px) {
-  .app-header h1 { font-size: 1.5rem; }
+@media (max-width: 700px) {
+  body { padding: 12px; }
+  .app-header { padding: 17px 12px; margin-bottom: 18px; }
+  .app-header h1 { font-size: 1.45rem; }
+  .cards-container { grid-template-columns: 1fr; gap: 16px; }
+  .card, .currency-card { padding: 17px; border-radius: 16px; }
   .card-title { font-size: 1.2rem; }
-  .time-main { font-size: 1.4rem; }
-  .prayer-list { grid-template-columns: repeat(2, 1fr); }
-  .weather-forecast { grid-template-columns: repeat(4, 1fr); }
+  .time-main { font-size: 1.45rem; }
+  .prayer-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .weather-forecast { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .currency-grid { grid-template-columns: 1fr; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: .01ms !important; }
 }

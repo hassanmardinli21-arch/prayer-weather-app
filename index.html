@@ -1,213 +1,181 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#302116">
-  <title>أوقات الصلاة والطقس والعملات</title>
-  
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
-  
-  <!-- ربط ملف التصميم الخاص بك -->
-  <link rel="stylesheet" href="style.css">
+<!-- ========================================== -->
+<!-- لوحة الألوان (كود مستقل وقسري) -->
+<!-- ========================================== -->
+<style>
+  #themeToggleBtn {
+    position: fixed; bottom: 20px; left: 20px; width: 55px; height: 55px;
+    border-radius: 50%; background: #8b6235; color: #fff; border: 2px solid #c6a85d;
+    cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.3); font-size: 26px;
+    z-index: 9999; display: flex; align-items: center; justify-content: center;
+    transition: transform 0.2s;
+  }
+  #themeToggleBtn:hover { transform: scale(1.1); }
 
-  <!-- ========================================== -->
-  <!-- كود طوارئ: يفرض الألوان الكلاسيكية بالقوة -->
-  <!-- ========================================== -->
-  <style>
-    /* إجبار الألوان الأساسية */
-    :root {
-      --bg: #302116 !important;
-      --card-bg: #fff6df !important;
-      --card-border: #b69a59 !important;
-      --text: #382719 !important;
-      --text-muted: #806b4d !important;
-      --accent: #8b6235 !important;
-      --gold: #c6a85d !important;
-    }
-    body {
-      background: linear-gradient(135deg, #3b291b 0%, #24180f 100%) !important;
-      color: #382719 !important;
-      font-family: 'Cairo', sans-serif !important;
-    }
-    .card, .currency-card, .app-header, .currency-wrapper {
-      background: linear-gradient(145deg, #fff9e9 0%, #f5e9c9 100%) !important;
-      border: 1px solid #b69a59 !important;
-      color: #382719 !important;
-      box-shadow: 0 10px 30px rgba(20, 12, 6, 0.28) !important;
-    }
-    .card-title, .currency-title, .time-main, .weather-temp {
-      color: #684522 !important;
-    }
-    .card-header {
-      border-bottom: 1px solid #cbb77f !important;
-    }
-    /* إخفاء أي ألوان بيضاء متبقية */
-    .card *, .currency-card * {
-      background-color: transparent !important;
-    }
-    /* استثناء الأزرار الداخلية */
-    .prayer-item, .currency-item, .forecast-day {
-      background-color: #fff9eb !important;
-      border-color: #e4d5ae !important;
-    }
-    .prayer-item.next {
-      background-color: #e7d29a !important;
-    }
-  </style>
-</head>
-<body>
+  .theme-panel {
+    position: fixed; top: 0; left: -340px; width: 320px; height: 100vh;
+    background: #fff6df; color: #382719; box-shadow: 2px 0 15px rgba(0,0,0,0.3);
+    z-index: 10000; transition: left 0.3s ease-in-out; overflow-y: auto;
+    padding: 20px; border-right: 1px solid #b69a59; font-family: 'Cairo', sans-serif;
+  }
+  .theme-panel.open { left: 0; }
 
-  <header class="app-header">
-    <h1>🕌 أوقات الصلاة والطقس والعملات</h1>
-    <p class="subtitle">إسطنبول • حلب • موقعك الحالي</p>
-  </header>
+  .theme-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 20px; padding-bottom: 10px; border-bottom: 2px solid #c6a85d;
+  }
+  .theme-header h2 { font-size: 1.1rem; margin: 0; color: #382719; }
+  .close-theme { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: #382719; }
 
-  <main class="cards-container" id="cardsContainer">
-    <!-- سيتم توليد البطاقات هنا بواسطة JavaScript -->
-  </main>
+  .themes-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+  .theme-swatch {
+    height: 60px; border-radius: 8px; cursor: pointer; display: flex;
+    align-items: center; justify-content: center; font-size: 0.8rem; font-weight: bold;
+    color: #fff; text-shadow: 0 1px 2px rgba(0,0,0,0.8); transition: transform 0.2s;
+    border: 1px solid rgba(255,255,255,0.2);
+  }
+  .theme-swatch:hover { transform: scale(1.05); }
+  .theme-swatch.active { border: 2px solid #fff; }
 
-  <div id="currencyCardContainer" class="currency-wrapper"></div>
+  #themeOverlay {
+    position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+    background: rgba(0,0,0,0.5); z-index: 9999; display: none;
+    opacity: 0; transition: opacity 0.3s; backdrop-filter: blur(3px);
+  }
+  #themeOverlay.show { display: block; opacity: 1; }
+</style>
 
-  <footer class="app-footer">
-    <p>تحديث تلقائي للوقت كل دقيقة • الطقس والعملات يتم تحديثها تلقائياً</p>
-  </footer>
+<button id="themeToggleBtn" title="تغيير الألوان">🎨</button>
+<div id="themeOverlay"></div>
 
-  <!-- ========================================== -->
-  <!-- زر ونافذة بوصلة القبلة -->
-  <!-- ========================================== -->
-  <style>
-    #qiblaBtn {
-      position: fixed; bottom: 20px; right: 20px; width: 55px; height: 55px;
-      border-radius: 50%; background: #8b6235; color: #fff; border: 2px solid #c6a85d;
-      cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.3); font-size: 26px;
-      z-index: 9999; display: flex; align-items: center; justify-content: center;
-      transition: transform 0.2s;
-    }
-    #qiblaBtn:hover { transform: scale(1.1); }
-
-    .qibla-modal {
-      display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-      background: rgba(0,0,0,0.7); z-index: 10000; align-items: center; justify-content: center;
-      backdrop-filter: blur(4px);
-    }
-    .qibla-modal.show { display: flex; }
-
-    .qibla-content {
-      background: #fff6df; color: #382719; padding: 25px; border-radius: 20px;
-      max-width: 380px; width: 90%; text-align: center; position: relative;
-      border: 2px solid #b69a59; box-shadow: 0 10px 30px rgba(0,0,0,0.4);
-    }
-    .close-qibla {
-      position: absolute; top: 10px; left: 15px; font-size: 28px; cursor: pointer; color: #8b6235;
-    }
-    .compass-container { margin: 20px auto; width: 220px; height: 220px; position: relative; }
-    .compass-ring {
-      width: 100%; height: 100%; border-radius: 50%; border: 4px solid #b69a59;
-      background: radial-gradient(circle, #fffaf0 0%, #f1e2b9 100%);
-      position: relative; box-shadow: inset 0 0 20px rgba(0,0,0,0.1);
-    }
-    .dir { position: absolute; font-weight: bold; color: #684522; font-size: 1.1rem; }
-    .north { top: 5px; left: 50%; transform: translateX(-50%); }
-    .south { bottom: 5px; left: 50%; transform: translateX(-50%); }
-    .east { right: 5px; top: 50%; transform: translateY(-50%); }
-    .west { left: 5px; top: 50%; transform: translateY(-50%); }
-    .needle {
-      position: absolute; top: 50%; left: 50%; width: 0; height: 0;
-      transform-origin: center center; transition: transform 0.5s ease-in-out;
-    }
-    .arrow-up {
-      position: absolute; top: -95px; left: -15px; font-size: 30px; width: 30px; text-align: center;
-    }
-    .arrow-line {
-      position: absolute; top: -65px; left: -2px; width: 4px; height: 65px;
-      background: #8b6235; border-radius: 2px;
-    }
-    .compass-center {
-      position: absolute; top: 50%; left: 50%; width: 16px; height: 16px;
-      background: #8b6235; border-radius: 50%; transform: translate(-50%, -50%);
-      border: 2px solid #fff;
-    }
-    .qibla-info { font-size: 1.1rem; margin-top: 10px; font-weight: 700; }
-  </style>
-
-  <button id="qiblaBtn" title="بوصلة القبلة">🧭</button>
-
-  <div id="qiblaModal" class="qibla-modal">
-    <div class="qibla-content">
-      <span class="close-qibla">&times;</span>
-      <h2>🧭 بوصلة القبلة</h2>
-      <p class="qibla-subtitle">اتجاه القبلة من موقعك الحالي</p>
-      <div class="compass-container">
-        <div class="compass-ring">
-          <span class="dir north">ش</span>
-          <span class="dir east">ق</span>
-          <span class="dir south">ج</span>
-          <span class="dir west">غ</span>
-          <div class="needle" id="qiblaNeedle">
-            <div class="arrow-up">🕋</div>
-            <div class="arrow-line"></div>
-          </div>
-          <div class="compass-center"></div>
-        </div>
-      </div>
-      <p class="qibla-info">زاوية القبلة: <span id="qiblaAngle">--</span>°</p>
-      <p class="qibla-info" style="font-size:0.8rem; opacity:0.7;">قم بتدوير هاتفك حتى يشير السهم 🕋 للأعلى</p>
-    </div>
+<div class="theme-panel" id="themePanel">
+  <div class="theme-header">
+    <h2>🎨 ألوان التطبيق</h2>
+    <button class="close-theme" id="closeThemeBtn">✕</button>
   </div>
+  <div class="themes-grid" id="themesGrid"></div>
+</div>
 
-  <script>
-    (function() {
-      const KAABA_LAT = 21.4225;
-      const KAABA_LON = 39.8262;
+<script>
+  (function() {
+    window.addEventListener('load', () => {
+      // الثيمات
+      const predefinedThemes = [
+        { name: 'كريمي وذهبي', bg: '#302116', card: '#fff6df', border: '#b69a59', text: '#382719', accent: '#8b6235', gold: '#c6a85d' },
+        { name: 'أزرق ليلي', bg: '#0f172a', card: '#f8fafc', border: '#94a3b8', text: '#1e293b', accent: '#3b82f6', gold: '#60a5fa' },
+        { name: 'أخضر زمردي', bg: '#064e3b', card: '#f0fdf4', border: '#86efac', text: '#064e3b', accent: '#10b981', gold: '#34d399' },
+        { name: 'بنفسجي ملكي', bg: '#2e1065', card: '#faf5ff', border: '#d8b4fe', text: '#4c1d95', accent: '#8b5cf6', gold: '#a78bfa' },
+        { name: 'وردي ناعم', bg: '#831843', card: '#fff1f2', border: '#fda4af', text: '#881337', accent: '#ec4899', gold: '#f472b6' },
+        { name: 'داكن كلاسيكي', bg: '#111827', card: '#374151', border: '#4b5563', text: '#f3f4f6', accent: '#f59e0b', gold: '#fbbf24' }
+      ];
 
-      function calculateQiblaAngle(lat, lon) {
-        const phiK = KAABA_LAT * Math.PI / 180.0;
-        const lambdaK = KAABA_LON * Math.PI / 180.0;
-        const phi = lat * Math.PI / 180.0;
-        const lambda = lon * Math.PI / 180.0;
-        const y = Math.sin(lambdaK - lambda);
-        const x = Math.cos(phi) * Math.tan(phiK) - Math.sin(phi) * Math.cos(lambdaK - lambda);
-        let angle = Math.atan2(y, x) * 180.0 / Math.PI;
-        return (angle + 360) % 360;
-      }
+      const toggleBtn = document.getElementById('themeToggleBtn');
+      const panel = document.getElementById('themePanel');
+      const overlay = document.getElementById('themeOverlay');
+      const closeBtn = document.getElementById('closeThemeBtn');
+      const themesGrid = document.getElementById('themesGrid');
 
-      function updateCompass(lat, lon) {
-        const angle = calculateQiblaAngle(lat, lon);
-        document.getElementById('qiblaAngle').textContent = angle.toFixed(1);
-        const needle = document.getElementById('qiblaNeedle');
-        needle.style.transform = `rotate(${angle}deg)`;
-      }
+      // تطبيق الثيم قسرياً
+      function applyTheme(theme) {
+        // 1. الخلفية الرئيسية
+        document.body.style.setProperty('background', `linear-gradient(135deg, ${theme.bg} 0%, ${theme.bg} 100%)`, 'important');
+        document.body.style.setProperty('color', theme.text, 'important');
 
-      window.addEventListener('load', () => {
-        const qiblaBtn = document.getElementById('qiblaBtn');
-        const modal = document.getElementById('qiblaModal');
-        const closeBtn = document.querySelector('.close-qibla');
-        if (!qiblaBtn || !modal) return;
-
-        qiblaBtn.addEventListener('click', () => {
-          modal.classList.add('show');
-          if (navigator.geolocation) {
-            navigator.geolocation.getCurrentPosition(
-              (pos) => updateCompass(pos.coords.latitude, pos.coords.longitude),
-              (err) => { console.warn('استخدام إسطنبول كافتراضي.'); updateCompass(41.0082, 28.9784); },
-              { enableHighAccuracy: true, timeout: 5000 }
-            );
-          } else {
-            updateCompass(41.0082, 28.9784);
-          }
+        // 2. البطاقات والهيدر والفوتر
+        document.querySelectorAll('.card, .currency-card, .app-header, .currency-wrapper, .app-footer').forEach(el => {
+          el.style.setProperty('background', theme.card, 'important');
+          el.style.setProperty('border-color', theme.border, 'important');
+          el.style.setProperty('color', theme.text, 'important');
         });
-        closeBtn.addEventListener('click', () => modal.classList.remove('show'));
-        modal.addEventListener('click', (e) => { if (e.target === modal) modal.classList.remove('show'); });
-      });
-    })();
-  </script>
 
-  <!-- مكتبة Adhan لحساب أوقات الصلاة -->
-  <script src="https://unpkg.com/adhan/lib/bundles/adhan.umd.min.js"></script>
-  <!-- ربط ملف الجافاسكريبت الخاص بك -->
-  <script src="script.js"></script>
-</body>
-</html>
+        // 3. العناوين الرئيسية
+        document.querySelectorAll('.app-header h1, .card-title, .currency-title').forEach(el => {
+          el.style.setProperty('color', theme.accent, 'important');
+        });
+
+        // 4. النصوص الثانوية
+        document.querySelectorAll('.subtitle, .time-label, .time-secondary, .weather-desc, .prayer-item .name, .currency-pair, .date-line, .app-footer p').forEach(el => {
+          el.style.setProperty('color', theme.text, 'important');
+          el.style.setProperty('opacity', '0.8', 'important');
+        });
+
+        // 5. الصناديق الداخلية (مثل وقت الصلاة والطقس)
+        document.querySelectorAll('.card-time, .date-block, .weather-block, .prayer-block, .currency-item').forEach(el => {
+          el.style.setProperty('background', theme.bg + '20', 'important'); // لون شفاف
+          el.style.setProperty('border-color', theme.border, 'important');
+          el.style.setProperty('color', theme.text, 'important');
+        });
+
+        // 6. الأوقات والأرقام
+        document.querySelectorAll('.time-main, .weather-temp, .currency-value, .prayer-item .time').forEach(el => {
+          el.style.setProperty('color', theme.accent, 'important');
+        });
+
+        // 7. الحدود
+        document.querySelectorAll('.card-header').forEach(el => {
+          el.style.setProperty('border-bottom-color', theme.border, 'important');
+        });
+
+        // 8. الأيام في التوقعات
+        document.querySelectorAll('.forecast-day').forEach(el => {
+          el.style.setProperty('background', theme.card, 'important');
+          el.style.setProperty('border-color', theme.border, 'important');
+          el.style.setProperty('color', theme.text, 'important');
+        });
+
+        // 9. الصلاة القادمة
+        document.querySelectorAll('.prayer-item.next').forEach(el => {
+          el.style.setProperty('background', theme.gold, 'important');
+          el.style.setProperty('border-color', theme.border, 'important');
+        });
+
+        // 10. التحديد النشط في اللوحة
+        document.querySelectorAll('.theme-swatch').forEach(el => el.classList.remove('active'));
+        event.currentTarget?.classList.add('active');
+
+        // حفظ الثيم
+        localStorage.setItem('appTheme', JSON.stringify(theme));
+      }
+
+      // توليد أزرار الثيمات
+      predefinedThemes.forEach((theme) => {
+        const swatch = document.createElement('div');
+        swatch.className = 'theme-swatch';
+        swatch.style.background = `linear-gradient(135deg, ${theme.accent} 50%, ${theme.bg} 50%)`;
+        swatch.innerText = theme.name;
+        
+        swatch.onmouseenter = () => swatch.style.transform = 'scale(1.05)';
+        swatch.onmouseleave = () => swatch.style.transform = 'scale(1)';
+        
+        swatch.addEventListener('click', (e) => {
+          applyTheme(theme);
+          document.querySelectorAll('.theme-swatch').forEach(el => el.classList.remove('active'));
+          swatch.classList.add('active');
+        });
+        themesGrid.appendChild(swatch);
+      });
+
+      // فتح وإغلاق اللوحة
+      toggleBtn.addEventListener('click', () => {
+        panel.classList.add('open');
+        overlay.classList.add('show');
+      });
+
+      const closePanel = () => {
+        panel.classList.remove('open');
+        overlay.classList.remove('show');
+      };
+
+      closeBtn.addEventListener('click', closePanel);
+      overlay.addEventListener('click', closePanel);
+
+      // استرجاع الثيم المحفوظ أو تطبيق الافتراضي
+      const savedTheme = localStorage.getItem('appTheme');
+      if (savedTheme) {
+        applyTheme(JSON.parse(savedTheme));
+      } else {
+        applyTheme(predefinedThemes[0]);
+      }
+    });
+  })();
+</script>
+<!-- ========================================== -->

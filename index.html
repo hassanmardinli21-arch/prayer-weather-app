@@ -3,7 +3,6 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#302116">
   <title>أوقات الصلاة والطقس والعملات</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -20,13 +19,299 @@
     <!-- سيتم توليد البطاقات هنا بواسطة JavaScript -->
   </main>
 
+  <!-- حاوية بطاقة العملات -->
   <div id="currencyCardContainer" class="currency-wrapper"></div>
 
   <footer class="app-footer">
     <p>تحديث تلقائي للوقت كل دقيقة • الطقس والعملات يتم تحديثها تلقائياً</p>
   </footer>
 
+  <!-- ========================================== -->
+  <!-- إضافة لوحة الألوان (CSS مستقل تماماً) -->
+  <!-- ========================================== -->
+  <style>
+    /* زر فتح اللوحة */
+    #themeToggleBtn {
+      position: fixed !important;
+      bottom: 20px !important;
+      left: 20px !important;
+      width: 55px !important;
+      height: 55px !important;
+      border-radius: 50% !important;
+      background-color: #2e7d32 !important;
+      color: white !important;
+      border: none !important;
+      cursor: pointer !important;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3) !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      font-size: 24px !important;
+      z-index: 9999 !important;
+      transition: transform 0.2s !important;
+    }
+    #themeToggleBtn:hover { transform: scale(1.1) !important; }
+
+    /* اللوحة الجانبية */
+    #themePanel {
+      position: fixed !important;
+      top: 0 !important;
+      left: -340px !important;
+      width: 320px !important;
+      height: 100vh !important;
+      background-color: #ffffff !important;
+      box-shadow: 2px 0 15px rgba(0,0,0,0.15) !important;
+      z-index: 10000 !important;
+      transition: left 0.3s ease-in-out !important;
+      overflow-y: auto !important;
+      padding: 20px !important;
+      border-right: 1px solid #eee !important;
+      font-family: 'Cairo', sans-serif !important;
+      color: #333 !important;
+      box-sizing: border-box !important;
+    }
+    #themePanel.open { left: 0 !important; }
+
+    .theme-panel-header {
+      display: flex !important;
+      justify-content: space-between !important;
+      align-items: center !important;
+      margin-bottom: 20px !important;
+      padding-bottom: 10px !important;
+      border-bottom: 2px solid #2e7d32 !important;
+    }
+    .theme-panel-header h2 { font-size: 1.1rem !important; margin: 0 !important; color: #333 !important; }
+    #closePanelBtn {
+      background: none !important; border: none !important; font-size: 1.5rem !important; cursor: pointer !important; color: #555 !important;
+    }
+
+    .theme-section-title {
+      font-size: 0.9rem !important;
+      font-weight: 700 !important;
+      margin: 15px 0 10px 0 !important;
+      color: #555 !important;
+    }
+
+    .themes-grid {
+      display: grid !important;
+      grid-template-columns: repeat(3, 1fr) !important;
+      gap: 10px !important;
+      margin-bottom: 20px !important;
+    }
+    .theme-swatch {
+      height: 60px !important;
+      border-radius: 8px !important;
+      cursor: pointer !important;
+      position: relative !important;
+      overflow: hidden !important;
+      border: 2px solid transparent !important;
+      transition: transform 0.2s !important;
+      display: flex !important;
+      align-items: flex-end !important;
+      justify-content: center !important;
+      font-size: 0.7rem !important;
+      color: white !important;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8) !important;
+      padding-bottom: 4px !important;
+      font-weight: bold !important;
+      box-sizing: border-box !important;
+    }
+    .theme-swatch:hover { transform: scale(1.05) !important; }
+    .theme-swatch.active { border-color: #333 !important; box-shadow: 0 0 0 2px #fff inset !important; }
+
+    .custom-colors { display: flex !important; flex-direction: column !important; gap: 12px !important; }
+    .color-input-group {
+      display: flex !important;
+      justify-content: space-between !important;
+      align-items: center !important;
+    }
+    .color-input-group label { font-size: 0.85rem !important; }
+    .color-input-group input[type="color"] {
+      width: 40px !important; height: 30px !important; border: none !important; border-radius: 4px !important; cursor: pointer !important; background: none !important;
+    }
+
+    #themeOverlay {
+      position: fixed !important; top: 0 !important; left: 0 !important; width: 100% !important; height: 100% !important;
+      background: rgba(0,0,0,0.4) !important; z-index: 9999 !important; display: none !important;
+      opacity: 0 !important; transition: opacity 0.3s !important;
+    }
+    #themeOverlay.show { display: block !important; opacity: 1 !important; }
+  </style>
+
+  <!-- مكتبة Adhan لحساب أوقات الصلاة -->
   <script src="https://unpkg.com/adhan/lib/bundles/adhan.umd.min.js"></script>
   <script src="script.js"></script>
+
+  <!-- ========================================== -->
+  <!-- إضافة لوحة الألوان (HTML) -->
+  <!-- ========================================== -->
+  <button id="themeToggleBtn" title="تخصيص الألوان">🎨</button>
+  <div id="themeOverlay"></div>
+
+  <div id="themePanel">
+    <div class="theme-panel-header">
+      <h2>🎨 ألوان التطبيق</h2>
+      <button id="closePanelBtn">✕</button>
+    </div>
+
+    <div class="theme-section-title">ثيمات جاهزة:</div>
+    <div class="themes-grid" id="themesGrid"></div>
+
+    <div class="theme-section-title">تخصيص يدوي:</div>
+    <div class="custom-colors">
+      <div class="color-input-group">
+        <label>الخلفية الرئيسية</label>
+        <input type="color" id="colorBg" value="#f4f6f8">
+      </div>
+      <div class="color-input-group">
+        <label>لون البطاقات</label>
+        <input type="color" id="colorCard" value="#ffffff">
+      </div>
+      <div class="color-input-group">
+        <label>الحدود</label>
+        <input type="color" id="colorBorder" value="#e0e0e0">
+      </div>
+      <div class="color-input-group">
+        <label>لون النص</label>
+        <input type="color" id="colorText" value="#333333">
+      </div>
+      <div class="color-input-group">
+        <label>اللون الأساسي</label>
+        <input type="color" id="colorPrimary" value="#2e7d32">
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- إضافة لوحة الألوان (JavaScript) -->
+  <!-- ========================================== -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const predefinedThemes = [
+        { name: 'أخضر', bg: '#f4f6f8', card: '#ffffff', border: '#e0e0e0', text: '#333333', primary: '#2e7d32' },
+        { name: 'أزرق', bg: '#e3f2fd', card: '#ffffff', border: '#90caf9', text: '#0d47a1', primary: '#1976d2' },
+        { name: 'بنفسجي', bg: '#f3e5f5', card: '#ffffff', border: '#ce93d8', text: '#4a148c', primary: '#8e24aa' },
+        { name: 'وردي', bg: '#fce4ec', card: '#ffffff', border: '#f48fb1', text: '#880e4f', primary: '#e91e63' },
+        { name: 'برتقالي', bg: '#fff3e0', card: '#ffffff', border: '#ffcc80', text: '#e65100', primary: '#f57c00' },
+        { name: 'داكن', bg: '#121212', card: '#1e1e1e', border: '#333333', text: '#f5f5f5', primary: '#4caf50' },
+        { name: 'رملي', bg: '#fafafa', card: '#f5f5f5', border: '#e0e0e0', text: '#424242', primary: '#795548' },
+        { name: 'بني', bg: '#efebe9', card: '#d7ccc8', border: '#bcaaa4', text: '#3e2723', primary: '#5d4037' },
+        { name: 'أحمر', bg: '#ffebee', card: '#ffffff', border: '#ef9a9a', text: '#b71c1c', primary: '#d32f2f' }
+      ];
+
+      const themeToggleBtn = document.getElementById('themeToggleBtn');
+      const themePanel = document.getElementById('themePanel');
+      const closePanelBtn = document.getElementById('closePanelBtn');
+      const overlay = document.getElementById('themeOverlay');
+      const themesGrid = document.getElementById('themesGrid');
+      
+      const colorBg = document.getElementById('colorBg');
+      const colorCard = document.getElementById('colorCard');
+      const colorBorder = document.getElementById('colorBorder');
+      const colorText = document.getElementById('colorText');
+      const colorPrimary = document.getElementById('colorPrimary');
+
+      // تطبيق الثيم على العناصر
+      function applyTheme(theme) {
+        // تغيير المتغيرات الأساسية إن وجدت
+        document.documentElement.style.setProperty('--bg-color', theme.bg);
+        document.documentElement.style.setProperty('--card-bg', theme.card);
+        document.documentElement.style.setProperty('--border-color', theme.border);
+        document.documentElement.style.setProperty('--text-color', theme.text);
+        document.documentElement.style.setProperty('--primary-color', theme.primary);
+
+        // تغيير مباشر لضمان العمل حتى لو لم تستخدم المتغيرات
+        document.body.style.backgroundColor = theme.bg;
+        document.body.style.color = theme.text;
+        
+        const cards = document.querySelectorAll('.card, .currency-wrapper, .app-header, .app-footer');
+        cards.forEach(card => {
+          card.style.backgroundColor = theme.card;
+          card.style.color = theme.text;
+          card.style.borderColor = theme.border;
+        });
+
+        const headings = document.querySelectorAll('h1, h2, h3, .subtitle');
+        headings.forEach(h => h.style.color = theme.primary);
+
+        const buttons = document.querySelectorAll('.card button, .currency-wrapper button');
+        buttons.forEach(btn => {
+          btn.style.backgroundColor = theme.primary;
+          btn.style.color = '#fff';
+        });
+
+        // تحديث الألوان في اللوحة
+        colorBg.value = theme.bg;
+        colorCard.value = theme.card;
+        colorBorder.value = theme.border;
+        colorText.value = theme.text;
+        colorPrimary.value = theme.primary;
+
+        localStorage.setItem('appTheme', JSON.stringify(theme));
+      }
+
+      // توليد الثيمات
+      predefinedThemes.forEach((theme, index) => {
+        const swatch = document.createElement('div');
+        swatch.className = 'theme-swatch';
+        swatch.style.background = `linear-gradient(135deg, ${theme.primary} 50%, ${theme.bg} 50%)`;
+        swatch.innerText = theme.name;
+        
+        swatch.addEventListener('click', () => {
+          applyTheme(theme);
+          document.querySelectorAll('.theme-swatch').forEach(sw => sw.classList.remove('active'));
+          swatch.classList.add('active');
+        });
+        themesGrid.appendChild(swatch);
+      });
+
+      // فتح وإغلاق اللوحة
+      themeToggleBtn.addEventListener('click', () => {
+        themePanel.classList.add('open');
+        overlay.classList.add('show');
+      });
+
+      function closePanel() {
+        themePanel.classList.remove('open');
+        overlay.classList.remove('show');
+      }
+      closePanelBtn.addEventListener('click', closePanel);
+      overlay.addEventListener('click', closePanel);
+
+      // تخصيص يدوي
+      function handleCustomColorChange() {
+        const customTheme = {
+          name: 'مخصص',
+          bg: colorBg.value,
+          card: colorCard.value,
+          border: colorBorder.value,
+          text: colorText.value,
+          primary: colorPrimary.value
+        };
+        applyTheme(customTheme);
+        document.querySelectorAll('.theme-swatch').forEach(sw => sw.classList.remove('active'));
+      }
+
+      colorBg.addEventListener('input', handleCustomColorChange);
+      colorCard.addEventListener('input', handleCustomColorChange);
+      colorBorder.addEventListener('input', handleCustomColorChange);
+      colorText.addEventListener('input', handleCustomColorChange);
+      colorPrimary.addEventListener('input', handleCustomColorChange);
+
+      // استرجاع الثيم المحفوظ
+      const savedTheme = localStorage.getItem('appTheme');
+      if (savedTheme) {
+        const theme = JSON.parse(savedTheme);
+        applyTheme(theme);
+        const activeIndex = predefinedThemes.findIndex(t => t.primary === theme.primary && t.bg === theme.bg);
+        if(activeIndex !== -1) {
+          document.querySelectorAll('.theme-swatch')[activeIndex].classList.add('active');
+        }
+      } else {
+        applyTheme(predefinedThemes[0]);
+        document.querySelectorAll('.theme-swatch')[0].classList.add('active');
+      }
+    });
+  </script>
 </body>
 </html>

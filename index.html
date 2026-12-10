@@ -1,436 +1,317 @@
-/* لوحة ألوان كلاسيكية: كريمي وذهبي وبني */
-* {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>أوقات الصلاة والطقس والعملات</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="app-header">
+    <h1>🕌 أوقات الصلاة والطقس والعملات</h1>
+    <p class="subtitle">إسطنبول • حلب • موقعك الحالي</p>
+  </header>
 
-:root {
-  --bg: #302116;
-  --bg-soft: #3b291b;
-  --card-bg: #fff6df;
-  --card-border: #b69a59;
-  --text: #382719;
-  --text-muted: #806b4d;
-  --accent: #8b6235;
-  --accent2: #9a713c;
-  --gold: #c6a85d;
-  --cream: #f5e7bd;
-  --cream-light: #fffaf0;
-  --brown-dark: #2b1d12;
-  --shadow: rgba(20, 12, 6, 0.28);
-}
+  <main class="cards-container" id="cardsContainer">
+    <!-- سيتم توليد البطاقات هنا بواسطة JavaScript -->
+  </main>
 
-html { min-height: 100%; }
+  <!-- حاوية بطاقة العملات -->
+  <div id="currencyCardContainer" class="currency-wrapper"></div>
 
-body {
-  font-family: 'Cairo', sans-serif;
-  background:
-    radial-gradient(ellipse at top, rgba(139, 98, 53, 0.22), transparent 55%),
-    linear-gradient(135deg, #3b291b 0%, #24180f 100%);
-  color: var(--text);
-  min-height: 100vh;
-  padding: 20px;
-  line-height: 1.7;
-}
+  <footer class="app-footer">
+    <p>تحديث تلقائي للوقت كل دقيقة • الطقس والعملات يتم تحديثها تلقائياً</p>
+  </footer>
 
-.app-header {
-  text-align: center;
-  margin: 0 auto 28px;
-  padding: 22px 20px;
-  max-width: 1300px;
-  background: linear-gradient(135deg, #fff8e7, #f1e1b5);
-  border: 1px solid var(--card-border);
-  border-radius: 18px;
-  box-shadow: 0 8px 24px var(--shadow);
-}
+  <!-- ========================================== -->
+  <!-- إضافة لوحة الألوان (CSS مستقل تماماً) -->
+  <!-- ========================================== -->
+  <style>
+    /* زر فتح اللوحة */
+    #themeToggleBtn {
+      position: fixed !important;
+      bottom: 20px !important;
+      left: 20px !important;
+      width: 55px !important;
+      height: 55px !important;
+      border-radius: 50% !important;
+      background-color: #2e7d32 !important;
+      color: white !important;
+      border: none !important;
+      cursor: pointer !important;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.3) !important;
+      display: flex !important;
+      align-items: center !important;
+      justify-content: center !important;
+      font-size: 24px !important;
+      z-index: 9999 !important;
+      transition: transform 0.2s !important;
+    }
+    #themeToggleBtn:hover { transform: scale(1.1) !important; }
 
-.app-header h1 {
-  font-size: 2rem;
-  margin-bottom: 7px;
-  color: #6f4926;
-  font-weight: 700;
-}
+    /* اللوحة الجانبية */
+    #themePanel {
+      position: fixed !important;
+      top: 0 !important;
+      left: -340px !important;
+      width: 320px !important;
+      height: 100vh !important;
+      background-color: #ffffff !important;
+      box-shadow: 2px 0 15px rgba(0,0,0,0.15) !important;
+      z-index: 10000 !important;
+      transition: left 0.3s ease-in-out !important;
+      overflow-y: auto !important;
+      padding: 20px !important;
+      border-right: 1px solid #eee !important;
+      font-family: 'Cairo', sans-serif !important;
+      color: #333 !important;
+      box-sizing: border-box !important;
+    }
+    #themePanel.open { left: 0 !important; }
 
-.subtitle {
-  color: #806b4d;
-  font-size: 1rem;
-}
+    .theme-panel-header {
+      display: flex !important;
+      justify-content: space-between !important;
+      align-items: center !important;
+      margin-bottom: 20px !important;
+      padding-bottom: 10px !important;
+      border-bottom: 2px solid #2e7d32 !important;
+    }
+    .theme-panel-header h2 { font-size: 1.1rem !important; margin: 0 !important; color: #333 !important; }
+    #closePanelBtn {
+      background: none !important; border: none !important; font-size: 1.5rem !important; cursor: pointer !important; color: #555 !important;
+    }
 
-.cards-container {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(340px, 100%), 1fr));
-  gap: 24px;
-  max-width: 1300px;
-  margin: 0 auto;
-}
+    .theme-section-title {
+      font-size: 0.9rem !important;
+      font-weight: 700 !important;
+      margin: 15px 0 10px 0 !important;
+      color: #555 !important;
+    }
 
-.card,
-.currency-card {
-  background: linear-gradient(145deg, #fff9e9 0%, #f5e9c9 100%);
-  border: 1px solid var(--card-border);
-  border-radius: 20px;
-  padding: 24px;
-  box-shadow: 0 10px 30px var(--shadow), inset 0 1px 0 rgba(255,255,255,.8);
-  transition: transform .2s ease, box-shadow .2s ease;
-}
+    .themes-grid {
+      display: grid !important;
+      grid-template-columns: repeat(3, 1fr) !important;
+      gap: 10px !important;
+      margin-bottom: 20px !important;
+    }
+    .theme-swatch {
+      height: 60px !important;
+      border-radius: 8px !important;
+      cursor: pointer !important;
+      position: relative !important;
+      overflow: hidden !important;
+      border: 2px solid transparent !important;
+      transition: transform 0.2s !important;
+      display: flex !important;
+      align-items: flex-end !important;
+      justify-content: center !important;
+      font-size: 0.7rem !important;
+      color: white !important;
+      text-shadow: 0 1px 2px rgba(0,0,0,0.8) !important;
+      padding-bottom: 4px !important;
+      font-weight: bold !important;
+      box-sizing: border-box !important;
+    }
+    .theme-swatch:hover { transform: scale(1.05) !important; }
+    .theme-swatch.active { border-color: #333 !important; box-shadow: 0 0 0 2px #fff inset !important; }
 
-.card:hover,
-.currency-card:hover {
-  transform: translateY(-3px);
-  box-shadow: 0 15px 36px rgba(20, 12, 6, .34);
-}
+    .custom-colors { display: flex !important; flex-direction: column !important; gap: 12px !important; }
+    .color-input-group {
+      display: flex !important;
+      justify-content: space-between !important;
+      align-items: center !important;
+    }
+    .color-input-group label { font-size: 0.85rem !important; }
+    .color-input-group input[type="color"] {
+      width: 40px !important; height: 30px !important; border: none !important; border-radius: 4px !important; cursor: pointer !important; background: none !important;
+    }
 
-.card-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  margin-bottom: 18px;
-  padding-bottom: 14px;
-  border-bottom: 1px solid #cbb77f;
-}
+    #themeOverlay {
+      position: fixed !important; top: 0 !important; left: 0 !important; width: 100% !important; height: 100% !important;
+      background: rgba(0,0,0,0.4) !important; z-index: 9999 !important; display: none !important;
+      opacity: 0 !important; transition: opacity 0.3s !important;
+    }
+    #themeOverlay.show { display: block !important; opacity: 1 !important; }
+  </style>
 
-.card-title {
-  font-size: 1.4rem;
-  font-weight: 700;
-  color: #684522;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
+  <!-- مكتبة Adhan لحساب أوقات الصلاة -->
+  <script src="https://unpkg.com/adhan/lib/bundles/adhan.umd.min.js"></script>
+  <script src="script.js"></script>
 
-.card-time {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-bottom: 18px;
-  padding: 14px;
-  background: #f1e2b9;
-  border: 1px solid #dfc98e;
-  border-radius: 12px;
-}
+  <!-- ========================================== -->
+  <!-- إضافة لوحة الألوان (HTML) -->
+  <!-- ========================================== -->
+  <button id="themeToggleBtn" title="تخصيص الألوان">🎨</button>
+  <div id="themeOverlay"></div>
 
-.time-main {
-  font-size: 1.8rem;
-  font-weight: 700;
-  color: #79502a;
-  letter-spacing: 1px;
-}
+  <div id="themePanel">
+    <div class="theme-panel-header">
+      <h2>🎨 ألوان التطبيق</h2>
+      <button id="closePanelBtn">✕</button>
+    </div>
 
-.time-main .time-label {
-  font-size: .85rem;
-  color: var(--text-muted);
-  font-weight: 400;
-  margin-right: 8px;
-}
+    <div class="theme-section-title">ثيمات جاهزة:</div>
+    <div class="themes-grid" id="themesGrid"></div>
 
-.time-secondary {
-  font-size: 1rem;
-  color: var(--text-muted);
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
+    <div class="theme-section-title">تخصيص يدوي:</div>
+    <div class="custom-colors">
+      <div class="color-input-group">
+        <label>الخلفية الرئيسية</label>
+        <input type="color" id="colorBg" value="#f4f6f8">
+      </div>
+      <div class="color-input-group">
+        <label>لون البطاقات</label>
+        <input type="color" id="colorCard" value="#ffffff">
+      </div>
+      <div class="color-input-group">
+        <label>الحدود</label>
+        <input type="color" id="colorBorder" value="#e0e0e0">
+      </div>
+      <div class="color-input-group">
+        <label>لون النص</label>
+        <input type="color" id="colorText" value="#333333">
+      </div>
+      <div class="color-input-group">
+        <label>اللون الأساسي</label>
+        <input type="color" id="colorPrimary" value="#2e7d32">
+      </div>
+    </div>
+  </div>
 
-.time-secondary .time-value {
-  color: #8a5a2b;
-  font-weight: 700;
-  font-size: 1.1rem;
-}
+  <!-- ========================================== -->
+  <!-- إضافة لوحة الألوان (JavaScript) -->
+  <!-- ========================================== -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const predefinedThemes = [
+        { name: 'أخضر', bg: '#f4f6f8', card: '#ffffff', border: '#e0e0e0', text: '#333333', primary: '#2e7d32' },
+        { name: 'أزرق', bg: '#e3f2fd', card: '#ffffff', border: '#90caf9', text: '#0d47a1', primary: '#1976d2' },
+        { name: 'بنفسجي', bg: '#f3e5f5', card: '#ffffff', border: '#ce93d8', text: '#4a148c', primary: '#8e24aa' },
+        { name: 'وردي', bg: '#fce4ec', card: '#ffffff', border: '#f48fb1', text: '#880e4f', primary: '#e91e63' },
+        { name: 'برتقالي', bg: '#fff3e0', card: '#ffffff', border: '#ffcc80', text: '#e65100', primary: '#f57c00' },
+        { name: 'داكن', bg: '#121212', card: '#1e1e1e', border: '#333333', text: '#f5f5f5', primary: '#4caf50' },
+        { name: 'رملي', bg: '#fafafa', card: '#f5f5f5', border: '#e0e0e0', text: '#424242', primary: '#795548' },
+        { name: 'بني', bg: '#efebe9', card: '#d7ccc8', border: '#bcaaa4', text: '#3e2723', primary: '#5d4037' },
+        { name: 'أحمر', bg: '#ffebee', card: '#ffffff', border: '#ef9a9a', text: '#b71c1c', primary: '#d32f2f' }
+      ];
 
-.date-block {
-  margin-bottom: 18px;
-  padding: 12px 14px;
-  background: #fbf0d2;
-  border: 1px solid #e5d4a6;
-  border-right: 3px solid var(--gold);
-  border-radius: 12px;
-}
+      const themeToggleBtn = document.getElementById('themeToggleBtn');
+      const themePanel = document.getElementById('themePanel');
+      const closePanelBtn = document.getElementById('closePanelBtn');
+      const overlay = document.getElementById('themeOverlay');
+      const themesGrid = document.getElementById('themesGrid');
+      
+      const colorBg = document.getElementById('colorBg');
+      const colorCard = document.getElementById('colorCard');
+      const colorBorder = document.getElementById('colorBorder');
+      const colorText = document.getElementById('colorText');
+      const colorPrimary = document.getElementById('colorPrimary');
 
-.date-line {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  font-size: .95rem;
-  padding: 3px 0;
-  color: #55412b;
-}
+      // تطبيق الثيم على العناصر
+      function applyTheme(theme) {
+        // تغيير المتغيرات الأساسية إن وجدت
+        document.documentElement.style.setProperty('--bg-color', theme.bg);
+        document.documentElement.style.setProperty('--card-bg', theme.card);
+        document.documentElement.style.setProperty('--border-color', theme.border);
+        document.documentElement.style.setProperty('--text-color', theme.text);
+        document.documentElement.style.setProperty('--primary-color', theme.primary);
 
-.date-line .icon { font-size: 1.1rem; }
+        // تغيير مباشر لضمان العمل حتى لو لم تستخدم المتغيرات
+        document.body.style.backgroundColor = theme.bg;
+        document.body.style.color = theme.text;
+        
+        const cards = document.querySelectorAll('.card, .currency-wrapper, .app-header, .app-footer');
+        cards.forEach(card => {
+          card.style.backgroundColor = theme.card;
+          card.style.color = theme.text;
+          card.style.borderColor = theme.border;
+        });
 
-.weather-block {
-  margin-bottom: 18px;
-  padding: 14px;
-  background: #f5ebd0;
-  border: 1px solid #e1d0a4;
-  border-right: 3px solid #a88748;
-  border-radius: 12px;
-}
+        const headings = document.querySelectorAll('h1, h2, h3, .subtitle');
+        headings.forEach(h => h.style.color = theme.primary);
 
-.weather-current {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin-bottom: 10px;
-}
+        const buttons = document.querySelectorAll('.card button, .currency-wrapper button');
+        buttons.forEach(btn => {
+          btn.style.backgroundColor = theme.primary;
+          btn.style.color = '#fff';
+        });
 
-.weather-icon { font-size: 2.5rem; }
+        // تحديث الألوان في اللوحة
+        colorBg.value = theme.bg;
+        colorCard.value = theme.card;
+        colorBorder.value = theme.border;
+        colorText.value = theme.text;
+        colorPrimary.value = theme.primary;
 
-.weather-temp {
-  font-size: 1.6rem;
-  font-weight: 700;
-  color: #80602f;
-}
+        localStorage.setItem('appTheme', JSON.stringify(theme));
+      }
 
-.weather-desc {
-  font-size: .95rem;
-  color: var(--text-muted);
-}
+      // توليد الثيمات
+      predefinedThemes.forEach((theme, index) => {
+        const swatch = document.createElement('div');
+        swatch.className = 'theme-swatch';
+        swatch.style.background = `linear-gradient(135deg, ${theme.primary} 50%, ${theme.bg} 50%)`;
+        swatch.innerText = theme.name;
+        
+        swatch.addEventListener('click', () => {
+          applyTheme(theme);
+          document.querySelectorAll('.theme-swatch').forEach(sw => sw.classList.remove('active'));
+          swatch.classList.add('active');
+        });
+        themesGrid.appendChild(swatch);
+      });
 
-.weather-forecast {
-  display: grid;
-  grid-template-columns: repeat(7, minmax(0, 1fr));
-  gap: 6px;
-  margin-top: 12px;
-}
+      // فتح وإغلاق اللوحة
+      themeToggleBtn.addEventListener('click', () => {
+        themePanel.classList.add('open');
+        overlay.classList.add('show');
+      });
 
-.forecast-day {
-  text-align: center;
-  padding: 8px 4px;
-  background: #fff9eb;
-  border: 1px solid #e6d8b5;
-  border-radius: 8px;
-  font-size: .75rem;
-  color: #59452f;
-}
+      function closePanel() {
+        themePanel.classList.remove('open');
+        overlay.classList.remove('show');
+      }
+      closePanelBtn.addEventListener('click', closePanel);
+      overlay.addEventListener('click', closePanel);
 
-.forecast-day .day-name {
-  color: #806b4d;
-  font-weight: 700;
-  margin-bottom: 4px;
-}
+      // تخصيص يدوي
+      function handleCustomColorChange() {
+        const customTheme = {
+          name: 'مخصص',
+          bg: colorBg.value,
+          card: colorCard.value,
+          border: colorBorder.value,
+          text: colorText.value,
+          primary: colorPrimary.value
+        };
+        applyTheme(customTheme);
+        document.querySelectorAll('.theme-swatch').forEach(sw => sw.classList.remove('active'));
+      }
 
-.forecast-day .day-icon { font-size: 1.3rem; margin: 4px 0; }
+      colorBg.addEventListener('input', handleCustomColorChange);
+      colorCard.addEventListener('input', handleCustomColorChange);
+      colorBorder.addEventListener('input', handleCustomColorChange);
+      colorText.addEventListener('input', handleCustomColorChange);
+      colorPrimary.addEventListener('input', handleCustomColorChange);
 
-.forecast-day .day-temps {
-  display: flex;
-  flex-direction: column;
-  gap: 1px;
-}
-
-.forecast-day .temp-max { color: #a65336; font-weight: 700; }
-.forecast-day .temp-min { color: #557b8a; font-weight: 700; }
-
-.prayer-block {
-  padding: 14px;
-  background: #f2e5c4;
-  border: 1px solid #ddc995;
-  border-right: 3px solid #98703b;
-  border-radius: 12px;
-}
-
-.prayer-title {
-  font-size: 1rem;
-  font-weight: 700;
-  margin-bottom: 10px;
-  color: #79502a;
-}
-
-.prayer-list {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 7px;
-}
-
-.prayer-item {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 5px;
-  padding: 8px 10px;
-  background: #fff9eb;
-  border: 1px solid #e4d5ae;
-  border-radius: 8px;
-  font-size: .85rem;
-}
-
-.prayer-item .name { color: #806b4d; }
-.prayer-item .time {
-  font-weight: 700;
-  color: #49321d;
-  direction: ltr;
-}
-
-.prayer-item.next {
-  background: #e7d29a;
-  border: 1px solid #a9823e;
-  box-shadow: inset 0 0 0 1px rgba(255,255,255,.35);
-}
-
-.currency-wrapper {
-  max-width: 1300px;
-  margin: 30px auto 0;
-}
-
-.currency-title {
-  font-size: 1.4rem;
-  font-weight: 700;
-  margin-bottom: 20px;
-  padding-bottom: 14px;
-  color: #79502a;
-  border-bottom: 1px solid #cbb77f;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.currency-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-  gap: 14px;
-}
-
-.currency-item {
-  background: #fff9eb;
-  border: 1px solid #e4d5ae;
-  border-right: 3px solid #a88748;
-  padding: 14px 18px;
-  border-radius: 12px;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 10px;
-  transition: background .2s, transform .2s;
-}
-
-.currency-item:hover {
-  background: #f0e1b8;
-  transform: translateY(-2px);
-}
-
-.currency-pair {
-  font-weight: 600;
-  color: #806b4d;
-  font-size: .95rem;
-}
-
-.currency-value {
-  font-size: 1.2rem;
-  color: #79502a;
-  font-weight: 700;
-  direction: ltr;
-  white-space: nowrap;
-}
-
-.currency-note {
-  margin-top: 14px;
-  font-size: .8rem;
-  color: #806b4d;
-  text-align: center;
-  padding-top: 10px;
-  border-top: 1px dashed #cbb77f;
-}
-
-.app-footer {
-  text-align: center;
-  margin: 30px auto 0;
-  padding: 18px;
-  max-width: 1300px;
-  color: #e7d6ad;
-  font-size: .85rem;
-}
-
-.loading {
-  text-align: center;
-  padding: 40px;
-  color: #f5e7bd;
-  font-size: 1.1rem;
-  grid-column: 1 / -1;
-}
-
-.error-box {
-  background: #f5dfd4;
-  border: 1px solid #b96d50;
-  border-radius: 12px;
-  padding: 16px;
-  color: #793b2a;
-  text-align: center;
-  margin: 20px auto;
-  max-width: 600px;
-}
-
-@media (max-width: 700px) {
-  body { padding: 12px; }
-  .app-header { padding: 17px 12px; margin-bottom: 18px; }
-  .app-header h1 { font-size: 1.45rem; }
-  .cards-container { grid-template-columns: 1fr; gap: 16px; }
-  .card, .currency-card { padding: 17px; border-radius: 16px; }
-  .card-title { font-size: 1.2rem; }
-  .time-main { font-size: 1.45rem; }
-  .prayer-list { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .weather-forecast { grid-template-columns: repeat(4, minmax(0, 1fr)); }
-  .currency-grid { grid-template-columns: 1fr; }
-}
-
-@media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after { transition-duration: .01ms !important; }
-}
-
-/* ========================================== */
-/* ===== تنسيقات بوصلة القبلة ===== */
-/* ========================================== */
-#qiblaBtn {
-  position: fixed; bottom: 20px; right: 20px; width: 55px; height: 55px;
-  border-radius: 50%; background: #8b6235; color: #fff; border: 2px solid #c6a85d;
-  cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.3); font-size: 26px;
-  z-index: 9999; display: flex; align-items: center; justify-content: center;
-  transition: transform 0.2s;
-}
-#qiblaBtn:hover { transform: scale(1.1); }
-
-.qibla-modal {
-  display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
-  background: rgba(0,0,0,0.7); z-index: 10000; align-items: center; justify-content: center;
-  backdrop-filter: blur(4px);
-}
-.qibla-modal.show { display: flex; }
-
-.qibla-content {
-  background: #fff6df; color: #382719; padding: 25px; border-radius: 20px;
-  max-width: 380px; width: 90%; text-align: center; position: relative;
-  border: 2px solid #b69a59; box-shadow: 0 10px 30px rgba(0,0,0,0.4);
-}
-.close-qibla {
-  position: absolute; top: 10px; left: 15px; font-size: 28px; cursor: pointer; color: #8b6235;
-}
-
-.compass-container { margin: 20px auto; width: 220px; height: 220px; position: relative; }
-.compass-ring {
-  width: 100%; height: 100%; border-radius: 50%; border: 4px solid #b69a59;
-  background: radial-gradient(circle, #fffaf0 0%, #f1e2b9 100%);
-  position: relative; box-shadow: inset 0 0 20px rgba(0,0,0,0.1);
-}
-.dir { position: absolute; font-weight: bold; color: #684522; font-size: 1.1rem; }
-.north { top: 5px; left: 50%; transform: translateX(-50%); }
-.south { bottom: 5px; left: 50%; transform: translateX(-50%); }
-.east { right: 5px; top: 50%; transform: translateY(-50%); }
-.west { left: 5px; top: 50%; transform: translateY(-50%); }
-
-.needle {
-  position: absolute; top: 50%; left: 50%; width: 0; height: 0;
-  transform-origin: center center; transition: transform 0.5s ease-in-out;
-}
-.arrow-up {
-  position: absolute; top: -95px; left: -15px; font-size: 30px; width: 30px; text-align: center;
-}
-.arrow-line {
-  position: absolute; top: -65px; left: -2px; width: 4px; height: 65px;
-  background: #8b6235; border-radius: 2px;
-}
-.compass-center {
-  position: absolute; top: 50%; left: 50%; width: 16px; height: 16px;
-  background: #8b6235; border-radius: 50%; transform: translate(-50%, -50%);
-  border: 2px solid #fff;
-}
-.qibla-info { font-size: 1.1rem; margin-top: 10px; font-weight: 700; }
+      // استرجاع الثيم المحفوظ
+      const savedTheme = localStorage.getItem('appTheme');
+      if (savedTheme) {
+        const theme = JSON.parse(savedTheme);
+        applyTheme(theme);
+        const activeIndex = predefinedThemes.findIndex(t => t.primary === theme.primary && t.bg === theme.bg);
+        if(activeIndex !== -1) {
+          document.querySelectorAll('.theme-swatch')[activeIndex].classList.add('active');
+        }
+      } else {
+        applyTheme(predefinedThemes[0]);
+        document.querySelectorAll('.theme-swatch')[0].classList.add('active');
+      }
+    });
+  </script>
+</body>
+</html>

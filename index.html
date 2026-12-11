@@ -10,8 +10,10 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700&display=swap" rel="stylesheet">
   
+  <link rel="stylesheet" href="style.css">
+
   <!-- ========================================== -->
-  <!-- التنسيقات الأساسية والألوان -->
+  <!-- كود طوارئ: يفرض الألوان الكلاسيكية بالقوة -->
   <!-- ========================================== -->
   <style>
     :root {
@@ -23,92 +25,53 @@
       --accent: #8b6235 !important;
       --gold: #c6a85d !important;
     }
-    
     body {
       background: linear-gradient(135deg, #3b291b 0%, #24180f 100%) !important;
       color: #382719 !important;
       font-family: 'Cairo', sans-serif !important;
-      margin: 0;
-      padding: 0;
       padding-bottom: 80px; /* مساحة لشريط التنقل السفلي */
     }
-    
     .card, .currency-card, .app-header, .currency-wrapper {
       background: linear-gradient(145deg, #fff9e9 0%, #f5e9c9 100%) !important;
       border: 1px solid #b69a59 !important;
       color: #382719 !important;
       box-shadow: 0 10px 30px rgba(20, 12, 6, 0.28) !important;
-      border-radius: 12px;
-      margin-bottom: 15px;
     }
-    
-    .app-header {
-      text-align: center;
-      padding: 20px;
-      margin: 15px;
-    }
-
     .card-title, .currency-title, .time-main, .weather-temp {
       color: #684522 !important;
     }
-    
     .card-header {
       border-bottom: 1px solid #cbb77f !important;
     }
-    
     .prayer-item, .currency-item, .forecast-day {
       background-color: #fff9eb !important;
       border-color: #e4d5ae !important;
     }
-    
     .prayer-item.next {
       background-color: #e7d29a !important;
     }
-
-    /* ========================================== */
-    /* تنسيقات شريط التنقل السفلي (الأسهم) */
-    /* ========================================== */
-    .bottom-nav {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      width: 100%;
-      background: #2a1d14;
-      border-top: 2px solid #c6a85d;
-      display: flex;
-      justify-content: space-around;
-      align-items: center;
-      padding: 10px 0;
-      z-index: 1000;
-      box-shadow: 0 -5px 15px rgba(0,0,0,0.3);
-    }
     
-    .bottom-nav a {
-      color: #c6a85d;
-      text-decoration: none;
-      font-size: 1.5rem;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      transition: transform 0.2s, color 0.2s;
-    }
-    
-    .bottom-nav a:hover {
-      transform: scale(1.1);
-      color: #fff6df;
-    }
+    /* رفع الأزرار العائمة حتى لا تتعارض مع الشريط السفلي */
+    #qiblaBtn { bottom: 90px !important; }
+    #themeToggleBtn { bottom: 90px !important; }
+  </style>
+</head>
+<body>
 
-    .bottom-nav a span {
-      font-size: 0.7rem;
-      margin-top: 5px;
-      color: #fff6df;
-    }
+  <header class="app-header">
+    <h1>🕌 أوقات الصلاة والطقس والعملات</h1>
+    <p class="subtitle">إسطنبول • حلب • موقعك الحالي</p>
+  </header>
 
-    /* ========================================== */
-    /* الأزرار العائمة (القبلة والألوان) */
-    /* ========================================== */
+  <main class="cards-container" id="cardsContainer"></main>
+  <div id="currencyCardContainer" class="currency-wrapper"></div>
+
+  <!-- ========================================== -->
+  <!-- بوصلة القبلة -->
+  <!-- ========================================== -->
+  <style>
     #qiblaBtn {
-      position: fixed; bottom: 90px; right: 20px; width: 55px; height: 55px;
+      position: fixed; bottom: 20px; right: 20px; width: 55px; height: 55px;
       border-radius: 50%; background: #8b6235; color: #fff; border: 2px solid #c6a85d;
       cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.3); font-size: 26px;
       z-index: 9999; display: flex; align-items: center; justify-content: center;
@@ -116,18 +79,6 @@
     }
     #qiblaBtn:hover { transform: scale(1.1); }
 
-    #themeToggleBtn {
-      position: fixed; bottom: 90px; left: 20px; width: 55px; height: 55px;
-      border-radius: 50%; background: #8b6235; color: #fff; border: 2px solid #c6a85d;
-      cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.3); font-size: 26px;
-      z-index: 9999; display: flex; align-items: center; justify-content: center;
-      transition: transform 0.2s;
-    }
-    #themeToggleBtn:hover { transform: scale(1.1); }
-
-    /* ========================================== */
-    /* بوصلة القبلة */
-    /* ========================================== */
     .qibla-modal {
       display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
       background: rgba(0,0,0,0.7); z-index: 10000; align-items: center; justify-content: center;
@@ -171,10 +122,46 @@
       border: 2px solid #fff;
     }
     .qibla-info { font-size: 1.1rem; margin-top: 10px; font-weight: 700; }
+  </style>
 
-    /* ========================================== */
-    /* لوحة الألوان */
-    /* ========================================== */
+  <button id="qiblaBtn" title="بوصلة القبلة">🧭</button>
+
+  <div id="qiblaModal" class="qibla-modal">
+    <div class="qibla-content">
+      <span class="close-qibla">&times;</span>
+      <h2>🧭 بوصلة القبلة</h2>
+      <p class="qibla-subtitle">اتجاه القبلة من موقعك الحالي</p>
+      <div class="compass-container">
+        <div class="compass-ring">
+          <span class="dir north">ش</span>
+          <span class="dir east">ق</span>
+          <span class="dir south">ج</span>
+          <span class="dir west">غ</span>
+          <div class="needle" id="qiblaNeedle">
+            <div class="arrow-up">🕋</div>
+            <div class="arrow-line"></div>
+          </div>
+          <div class="compass-center"></div>
+        </div>
+      </div>
+      <p class="qibla-info">زاوية القبلة: <span id="qiblaAngle">--</span>°</p>
+      <p class="qibla-info" style="font-size:0.8rem; opacity:0.7;">قم بتدوير هاتفك حتى يشير السهم 🕋 للأعلى</p>
+    </div>
+  </div>
+
+  <!-- ========================================== -->
+  <!-- لوحة الألوان -->
+  <!-- ========================================== -->
+  <style>
+    #themeToggleBtn {
+      position: fixed; bottom: 20px; left: 20px; width: 55px; height: 55px;
+      border-radius: 50%; background: #8b6235; color: #fff; border: 2px solid #c6a85d;
+      cursor: pointer; box-shadow: 0 4px 12px rgba(0,0,0,0.3); font-size: 26px;
+      z-index: 9999; display: flex; align-items: center; justify-content: center;
+      transition: transform 0.2s;
+    }
+    #themeToggleBtn:hover { transform: scale(1.1); }
+
     .theme-panel {
       position: fixed; top: 0; left: -340px; width: 320px; height: 100vh;
       background: #fff6df; color: #382719; box-shadow: 2px 0 15px rgba(0,0,0,0.3);
@@ -207,46 +194,7 @@
     }
     #themeOverlay.show { display: block; opacity: 1; }
   </style>
-</head>
-<body>
 
-  <header class="app-header">
-    <h1>🕌 أوقات الصلاة والطقس والعملات</h1>
-    <p class="subtitle">إسطنبول • حلب • موقعك الحالي</p>
-  </header>
-
-  <main class="cards-container" id="cardsContainer"></main>
-  <div id="currencyCardContainer" class="currency-wrapper"></div>
-
-  <!-- تم حذف الفوتر بناءً على طلبك -->
-
-  <!-- بوصلة القبلة -->
-  <button id="qiblaBtn" title="بوصلة القبلة">🧭</button>
-
-  <div id="qiblaModal" class="qibla-modal">
-    <div class="qibla-content">
-      <span class="close-qibla">&times;</span>
-      <h2>🧭 بوصلة القبلة</h2>
-      <p class="qibla-subtitle">اتجاه القبلة من موقعك الحالي</p>
-      <div class="compass-container">
-        <div class="compass-ring">
-          <span class="dir north">ش</span>
-          <span class="dir east">ق</span>
-          <span class="dir south">ج</span>
-          <span class="dir west">غ</span>
-          <div class="needle" id="qiblaNeedle">
-            <div class="arrow-up">🕋</div>
-            <div class="arrow-line"></div>
-          </div>
-          <div class="compass-center"></div>
-        </div>
-      </div>
-      <p class="qibla-info">زاوية القبلة: <span id="qiblaAngle">--</span>°</p>
-      <p class="qibla-info" style="font-size:0.8rem; opacity:0.7;">قم بتدوير هاتفك حتى يشير السهم 🕋 للأعلى</p>
-    </div>
-  </div>
-
-  <!-- لوحة الألوان -->
   <button id="themeToggleBtn" title="تغيير الألوان">🎨</button>
   <div id="themeOverlay"></div>
 
@@ -259,8 +207,24 @@
   </div>
 
   <!-- ========================================== -->
-  <!-- شريط التنقل السفلي (الأسهم) -->
+  <!-- شريط التنقل السفلي (الذي كان يظهر كأسهم) -->
   <!-- ========================================== -->
+  <style>
+    .bottom-nav {
+      position: fixed; bottom: 0; left: 0; width: 100%;
+      background: #2a1d14; border-top: 2px solid #c6a85d;
+      display: flex; justify-content: space-around; align-items: center;
+      padding: 10px 0; z-index: 1000; box-shadow: 0 -5px 15px rgba(0,0,0,0.3);
+    }
+    .bottom-nav a {
+      color: #c6a85d; text-decoration: none; font-size: 1.5rem;
+      display: flex; flex-direction: column; align-items: center;
+      transition: transform 0.2s, color 0.2s;
+    }
+    .bottom-nav a:hover { transform: scale(1.1); color: #fff6df; }
+    .bottom-nav a span { font-size: 0.7rem; margin-top: 5px; color: #fff6df; }
+  </style>
+
   <nav class="bottom-nav">
     <a href="#" title="الرئيسية">🏠 <span>الرئيسية</span></a>
     <a href="#" title="أوقات الصلاة">🕌 <span>الصلاة</span></a>

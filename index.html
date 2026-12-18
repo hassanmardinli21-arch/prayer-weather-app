@@ -278,12 +278,70 @@
     line-height: 1.4;
   }
 
-  .about-panel {
+  /* --- زر حول ونافذة منبثقة --- */
+  .about-toggle-btn {
+    display: block;
+    margin: 15px auto;
+    padding: 10px 30px;
+    background: var(--num-bg);
+    color: var(--num-text);
+    border: 1.5px solid var(--num-border);
+    border-radius: 20px;
+    font-size: 1rem;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.15);
+    transition: transform 0.2s;
+    font-family: inherit;
+  }
+  .about-toggle-btn:hover { transform: scale(1.05); }
+
+  .about-modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.55);
+    z-index: 2000;
+    justify-content: center;
+    align-items: center;
     padding: 20px;
+  }
+  .about-modal-overlay.show { display: flex; }
+
+  .about-modal {
     background: var(--bg-container);
+    border: 2px solid var(--container-border);
+    border-radius: 20px;
+    max-width: 560px;
+    width: 100%;
+    max-height: 85vh;
+    overflow-y: auto;
+    padding: 20px;
+    box-shadow: 0 16px 48px rgba(0,0,0,0.35);
+    color: var(--text-main);
     display: flex;
     flex-direction: column;
     gap: 12px;
+  }
+
+  .about-modal-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 2px solid var(--border-color);
+    padding-bottom: 10px;
+  }
+  .about-modal-header h2 {
+    color: var(--text-latin);
+    font-size: 1.15rem;
+  }
+  .about-close-btn {
+    background: transparent;
+    border: none;
+    font-size: 1.5rem;
+    color: var(--text-latin);
+    cursor: pointer;
+    line-height: 1;
   }
 
   .about-card {
@@ -480,36 +538,46 @@
     <div class="section-title">المناسبات الدينية</div>
     <div class="events-list" id="eventsList"></div>
 
-    <div class="section-title">حول التطبيق</div>
-    <div class="about-panel">
-      <div class="about-card">
-        <h3>📖 التقويم الشامل وأوقات الصلاة</h3>
-        <p>
-          تطبيق ويب متجاوب يعرض التاريخ الهجري والميلادي، وأوقات الصلاة الدقيقة
-          حسب موقعك الجغرافي، مع عدّاد تنازلي للصلاة القادمة، والمناسبات الدينية
-          الهجرية، وقائمة الأشهر الهجرية.
-        </p>
-      </div>
-      <div class="about-card">
-        <h3>✨ المميزات</h3>
-        <ul>
-          <li>تحديد الموقع تلقائياً وجلب أوقات الصلاة بدقة.</li>
-          <li>دعم التوقيت التركي الرسمي (Diyanet) عبر مصدر مباشر.</li>
-          <li>عدّاد تنازلي للصلاة القادمة وقدوم رمضان.</li>
-          <li>عرض المناسبات الدينية بالتاريخين الهجري والميلادي.</li>
-          <li>وضع ليلي (Dark Mode) وحفظ التفضيلات.</li>
-          <li>تصميم متجاوب يعمل على الجوال والحاسوب.</li>
-        </ul>
-      </div>
-      <div class="about-card">
-        <h3>🛠️ التقنيات المستخدمة</h3>
-        <p>
-          HTML5 / CSS3 / JavaScript (Vanilla)، مع الاعتماد على
-          <strong>Aladhan API</strong> و<strong>مصدر تركي بديل</strong> لأوقات الصلاة، و
-          <strong>Nominatim (OpenStreetMap)</strong> لتحديد المدينة،
-          و<strong>Intl.DateTimeFormat</strong> للتقويم الهجري (أم القرى).
-        </p>
-        <span class="about-version">الإصدار 1.3.1</span>
+    <!-- زر حول بدلاً من ملء الصفحة -->
+    <button class="about-toggle-btn" id="aboutToggleBtn">حول</button>
+
+    <!-- نافذة حول المنبثقة -->
+    <div class="about-modal-overlay" id="aboutModalOverlay">
+      <div class="about-modal">
+        <div class="about-modal-header">
+          <h2>حول التطبيق</h2>
+          <button class="about-close-btn" id="aboutCloseBtn" aria-label="إغلاق">✕</button>
+        </div>
+        <div class="about-card">
+          <h3>📖 التقويم الشامل وأوقات الصلاة</h3>
+          <p>
+            تطبيق ويب متجاوب يعرض التاريخ الهجري والميلادي، وأوقات الصلاة الدقيقة
+            حسب موقعك الجغرافي، مع عدّاد تنازلي للصلاة القادمة، والمناسبات الدينية
+            الهجرية، وقائمة الأشهر الهجرية.
+          </p>
+        </div>
+        <div class="about-card">
+          <h3>✨ المميزات</h3>
+          <ul>
+            <li>تحديد الموقع تلقائياً وجلب أوقات الصلاة بدقة.</li>
+            <li>دعم التوقيت التركي الرسمي (Diyanet) عبر مصدر مباشر.</li>
+            <li>دعم توقيت المدن السورية (حلب، دمشق، ...) وفق رابطة العالم الإسلامي.</li>
+            <li>عدّاد تنازلي للصلاة القادمة وقدوم رمضان.</li>
+            <li>عرض المناسبات الدينية بالتاريخين الهجري والميلادي.</li>
+            <li>وضع ليلي (Dark Mode) وحفظ التفضيلات.</li>
+            <li>تصميم متجاوب يعمل على الجوال والحاسوب.</li>
+          </ul>
+        </div>
+        <div class="about-card">
+          <h3>🛠️ التقنيات المستخدمة</h3>
+          <p>
+            HTML5 / CSS3 / JavaScript (Vanilla)، مع الاعتماد على
+            <strong>Aladhan API</strong> لأوقات الصلاة، و
+            <strong>Nominatim (OpenStreetMap)</strong> لتحديد المدينة،
+            و<strong>Intl.DateTimeFormat</strong> للتقويم الهجري (أم القرى).
+          </p>
+          <span class="about-version">الإصدار 1.4.0</span>
+        </div>
       </div>
     </div>
 
@@ -556,6 +624,22 @@
       } else {
         localStorage.setItem('theme', 'light');
         themeToggle.textContent = '🌙';
+      }
+    });
+
+    // --- التحكم في نافذة حول ---
+    const aboutToggleBtn = document.getElementById('aboutToggleBtn');
+    const aboutModalOverlay = document.getElementById('aboutModalOverlay');
+    const aboutCloseBtn = document.getElementById('aboutCloseBtn');
+    aboutToggleBtn.addEventListener('click', () => {
+      aboutModalOverlay.classList.add('show');
+    });
+    aboutCloseBtn.addEventListener('click', () => {
+      aboutModalOverlay.classList.remove('show');
+    });
+    aboutModalOverlay.addEventListener('click', (e) => {
+      if (e.target === aboutModalOverlay) {
+        aboutModalOverlay.classList.remove('show');
       }
     });
 
@@ -636,42 +720,85 @@
       });
     }
 
+    // --- إحداثيات المدن السورية لضمان تطبيق Method 3 لحلب وسوريا ---
+    const syrianCities = [
+      { name: 'حلب', lat: 36.2021, lon: 37.1343, radius: 60 },
+      { name: 'دمشق', lat: 33.5138, lon: 36.2765, radius: 50 },
+      { name: 'حمص', lat: 34.7324, lon: 36.7137, radius: 45 },
+      { name: 'حماة', lat: 35.1318, lon: 36.7578, radius: 45 },
+      { name: 'اللاذقية', lat: 35.5317, lon: 35.7901, radius: 45 },
+      { name: 'طرطوس', lat: 34.8890, lon: 35.8866, radius: 40 },
+      { name: 'إدلب', lat: 35.9306, lon: 36.6339, radius: 40 },
+      { name: 'دير الزور', lat: 35.3359, lon: 40.1408, radius: 60 },
+      { name: 'الرقة', lat: 35.9594, lon: 39.0079, radius: 60 }
+    ];
+
+    function distanceKm(lat1, lon1, lat2, lon2) {
+      const R = 6371;
+      const dLat = (lat2 - lat1) * Math.PI / 180;
+      const dLon = (lon2 - lon1) * Math.PI / 180;
+      const a = Math.sin(dLat/2) ** 2 +
+                Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+                Math.sin(dLon/2) ** 2;
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+    }
+
+    function detectSyrianCity(lat, lon) {
+      for (const c of syrianCities) {
+        if (distanceKm(lat, lon, c.lat, c.lon) <= c.radius) {
+          return c.name;
+        }
+      }
+      return null;
+    }
+
     // تحديد الموقع ثم جلب أوقات الصلاة وفق طريقة البلد
     async function fetchPrayerTimes(lat, lon, approximate = false) {
       const date = new Date();
       const formattedDate = `${String(date.getDate()).padStart(2, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}-${date.getFullYear()}`;
 
-      let method = 3; // Muslim World League للمواقع التي لا تتبع طريقة محلية محددة
+      let method = 3;
       let school = 0;
       let cityName = 'موقعك الحالي';
       let countryCode = '';
+      let isSyria = false;
 
-      // معرفة المدينة والبلد من الإحداثيات. لا نعتمد على اسم المدينة وحده
-      try {
-        const geoResponse = await fetch(
-          `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&accept-language=ar`
-        );
-        if (geoResponse.ok) {
-          const geoData = await geoResponse.json();
-          const address = geoData.address || {};
-          countryCode = (address.country_code || '').toLowerCase();
-          cityName = address.city || address.town || address.municipality ||
-                     address.county || address.state || cityName;
-        }
-      } catch (error) {
-        console.warn('تعذر تحديد اسم المدينة:', error);
-      }
-
-      // اختيار طريقة الحساب حسب رمز الدولة الذي يعيده Nominatim فقط.
-      // لا نستخدم مستطيلاً جغرافياً تقريبياً؛ لأنه كان يشمل شمال سوريا
-      // وقد يصنف حلب خطأً على أنها تركيا.
-      if (countryCode === 'tr') {
-        method = 13; // طريقة رئاسة الشؤون الدينية التركية Diyanet
-        school = 0;  // الحساب القياسي للعصر كما في الإصلاح السابق
-        cityName = cityName === 'موقعك الحالي' ? 'تركيا' : cityName;
-      } else {
-        method = 3;  // رابطة العالم الإسلامي MWL، ومنها جميع المدن السورية
+      // التحقق أولاً من المدن السورية بالإحداثيات (أولوية مضمونة لحلب وسوريا)
+      const matchedSyrianCity = detectSyrianCity(lat, lon);
+      if (matchedSyrianCity) {
+        isSyria = true;
+        cityName = matchedSyrianCity;
+        method = 3;
         school = 0;
+      } else {
+        // إذا لم يكن في نطاق المدن السورية، نستعلم من Nominatim
+        try {
+          const geoResponse = await fetch(
+            `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&accept-language=ar`
+          );
+          if (geoResponse.ok) {
+            const geoData = await geoResponse.json();
+            const address = geoData.address || {};
+            countryCode = (address.country_code || '').toLowerCase();
+            cityName = address.city || address.town || address.municipality ||
+                       address.county || address.state || cityName;
+          }
+        } catch (error) {
+          console.warn('تعذر تحديد اسم المدينة:', error);
+        }
+
+        if (countryCode === 'tr') {
+          method = 13;
+          school = 0;
+          cityName = cityName === 'موقعك الحالي' ? 'تركيا' : cityName;
+        } else if (countryCode === 'sy') {
+          isSyria = true;
+          method = 3;
+          school = 0;
+        } else {
+          method = 3;
+          school = 0;
+        }
       }
 
       try {
@@ -686,7 +813,6 @@
 
         todayPrayerTimes = result.data.timings;
 
-        // جلب فجر اليوم التالي حتى يبقى العدّاد صحيحاً بعد صلاة العشاء
         const tomorrow = new Date();
         tomorrow.setDate(tomorrow.getDate() + 1);
         const tomorrowDate = `${String(tomorrow.getDate()).padStart(2, '0')}-${String(tomorrow.getMonth() + 1).padStart(2, '0')}-${tomorrow.getFullYear()}`;
@@ -705,7 +831,7 @@
         locationText.style.display = 'inline-block';
         const sourceLabel = method === 13
           ? 'وفق طريقة Diyanet التركية'
-          : (countryCode === 'sy'
+          : (isSyria
               ? 'وفق طريقة رابطة العالم الإسلامي MWL'
               : (approximate ? 'تحديد تقريبي عبر الإنترنت' : 'وفق إحداثيات موقعك'));
         locationText.textContent = `📍 ${cityName} — ${sourceLabel}`;
@@ -732,14 +858,13 @@
         await fetchPrayerTimes(data.latitude, data.longitude, true);
       } catch (error) {
         console.warn('تعذر تحديد الموقع عبر الإنترنت:', error);
-        // لا نترك التطبيق بلا أوقات إذا تعذر تحديد الموقع نهائياً
-        locationText.textContent = '📍 تعذر تحديد موقعك؛ يتم عرض أوقات إسطنبول مؤقتاً';
-        await fetchPrayerTimes(41.0082, 28.9784, true);
+        // احتياطي أخير: حلب بدلاً من إسطنبول لضمان صحة توقيت سوريا
+        locationText.textContent = '📍 تعذر تحديد موقعك؛ يتم عرض أوقات حلب مؤقتاً';
+        await fetchPrayerTimes(36.2021, 37.1343, true);
       }
     }
 
     function startLocationDetection() {
-      // المتصفحات لا تسمح عادةً بتحديد GPS إلا عبر HTTPS أو localhost
       const securePage = window.isSecureContext ||
         location.hostname === 'localhost' ||
         location.hostname === '127.0.0.1';
@@ -842,7 +967,7 @@
     }
     setInterval(updateCountdowns, 1000);
 
-    // ---------- توليد المناسبات الدينية (محسّن وموثوق) ----------
+    // ---------- توليد المناسبات الدينية ----------
     function generateEvents() {
       try {
         const eventsList = document.getElementById('eventsList');
@@ -850,10 +975,8 @@
         eventsList.innerHTML = '';
 
         const now = new Date();
-        // نبدأ من بداية اليوم لتفادي فروق التوقيت
         const base = new Date(now.getFullYear(), now.getMonth(), now.getDate());
 
-        // دالة تبحث عن أول تاريخ هجري مطابق (شهر، يوم) ابتداءً من تاريخ معين
         function findNextHijriDate(targetMonth, targetDay, startDate) {
           const d = new Date(startDate.getTime());
           d.setHours(0, 0, 0, 0);
@@ -867,15 +990,11 @@
           return null;
         }
 
-        // إيجاد بداية رمضان القادمة
         const ramadanStart = findNextHijriDate(9, 1, base) || base;
-
-        // حساب بقية المناسبات انطلاقاً من رمضان
         const laylatAlQadr = findNextHijriDate(9, 27, ramadanStart);
         const eidFitr      = findNextHijriDate(10, 1, ramadanStart);
         const arafat       = findNextHijriDate(12, 9, ramadanStart);
         const eidAdha      = findNextHijriDate(12, 10, ramadanStart);
-        // رأس السنة الهجرية القادمة (1 محرم)
         const newYear      = findNextHijriDate(1, 1, base);
 
         const events = [
@@ -909,7 +1028,6 @@
       }
     }
 
-    // ننفذ التوليد بعد تحميل الصفحة مباشرة
     if (document.readyState === 'loading') {
       document.addEventListener('DOMContentLoaded', generateEvents);
     } else {

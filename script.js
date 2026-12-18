@@ -205,6 +205,43 @@ function getUserLocation() {
 }
 
 // ============================================
+// تحديد ما إذا كان الموقع في سوريا أو تركيا (لتصحيح الطريقة)
+// ============================================
+const SYRIAN_CITIES = [
+  { name: 'حلب', lat: 36.2021, lon: 37.1343, radius: 60 },
+  { name: 'دمشق', lat: 33.5138, lon: 36.2765, radius: 50 },
+  { name: 'حمص', lat: 34.7324, lon: 36.7137, radius: 45 },
+  { name: 'حماة', lat: 35.1318, lon: 36.7578, radius: 45 },
+  { name: 'اللاذقية', lat: 35.5317, lon: 35.7901, radius: 45 },
+  { name: 'طرطوس', lat: 34.8890, lon: 35.8866, radius: 40 },
+  { name: 'إدلب', lat: 35.9306, lon: 36.6339, radius: 40 },
+  { name: 'دير الزور', lat: 35.3359, lon: 40.1408, radius: 60 },
+  { name: 'الرقة', lat: 35.9594, lon: 39.0079, radius: 60 }
+];
+
+function distanceKm(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a = Math.sin(dLat/2) ** 2 +
+            Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) *
+            Math.sin(dLon/2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+function detectSyrianCity(lat, lon) {
+  for (const c of SYRIAN_CITIES) {
+    if (distanceKm(lat, lon, c.lat, c.lon) <= c.radius) return c.name;
+  }
+  return null;
+}
+
+function isInTurkey(lat, lon) {
+  // حدود تقريبية لتركيا
+  return lat >= 35.8 && lat <= 42.2 && lon >= 25.6 && lon <= 44.8;
+}
+
+// ============================================
 // أسعار العملات
 // ============================================
 async function fetchCurrencyRates() {
@@ -213,10 +250,10 @@ async function fetchCurrencyRates() {
     const data = await res.json();
     const rates = data.usd;
 
-    const tryRate = rates.try; // ليرة تركية
-    const eurRate = rates.eur; // يورو
-    const sarRate = rates.sar; // ريال سعودي
-    const sypRate = rates.syp || 13000; // ليرة سورية (تقديري للسوق الموازي)
+    const tryRate = rates.try;
+    const eurRate = rates.eur;
+    const sarRate = rates.sar;
+    const sypRate = rates.syp || 13000;
 
     return {
       usdToTry: tryRate.toFixed(2),
@@ -275,11 +312,30 @@ async function renderApp() {
     let userCard = '';
     if (userLocation) {
       try {
-        const weatherUser = await fetchWeather(userLocation.lat, userLocation.lon, Intl.DateTimeFormat().resolvedOptions().timeZone);
-        const prayersUser = getPrayerTimes(userLocation.lat, userLocation.lon, 'MuslimWorldLeague', Intl.DateTimeFormat().resolvedOptions().timeZone);
+        // تحديد ما إذا كان الموقع في سوريا أو تركيا لاختيار طريقة الحساب المناسبة
+        const syrianCity = detectSyrianCity(userLocation.lat, userLocation.lon);
+        let method = 'MuslimWorldLeague';
+        let locName = 'موقعي الحالي';
+        let emoji = '📍';
+
+        if (syrianCity) {
+          method = 'MuslimWorldLeague';
+          locName = syrianCity + ' (موقعك)';
+          emoji = '🇸🇾';
+        } else if (isInTurkey(userLocation.lat, userLocation.lon)) {
+          method = 'Turkey';
+          locName = 'موقعك في تركيا';
+          emoji = '🇹🇷';
+        } else {
+          method = 'MuslimWorldLeague';
+        }
+
+        const userTz = Intl.DateTimeFormat().resolvedOptions().timeZone;
+        const weatherUser = await fetchWeather(userLocation.lat, userLocation.lon, userTz);
+        const prayersUser = getPrayerTimes(userLocation.lat, userLocation.lon, method, userTz);
         const userSecondary = getTimeInZone(new Date(), LOCATIONS.aleppo.timezone);
         
-        const userLocationObj = { name: 'موقعي الحالي', emoji: '📍', timezone: Intl.DateTimeFormat().resolvedOptions().timeZone, tzLabel: 'بتوقيتك المحلي' };
+        const userLocationObj = { name: locName, emoji: emoji, timezone: userTz, tzLabel: 'بتوقيتك المحلي' };
         userCard = buildCard(userLocationObj, weatherUser, prayersUser, LOCATIONS.aleppo.tzLabel, userSecondary);
       } catch (err) {
         userCard = `<div class="card"><div class="card-header"><div class="card-title">📍 موقعي الحالي</div></div><div class="error-box">تعذّر جلب بيانات موقعك: ${err.message}</div></div>`;
@@ -308,7 +364,6 @@ async function init() {
   const currencyRates = await fetchCurrencyRates();
   renderCurrencyCard(currencyRates);
 
-  // تحديث تلقائي كل دقيقة
   setInterval(async () => {
     await renderApp();
     const newRates = await fetchCurrencyRates();

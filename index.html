@@ -576,7 +576,7 @@
             <strong>Nominatim (OpenStreetMap)</strong> لتحديد المدينة،
             و<strong>Intl.DateTimeFormat</strong> للتقويم الهجري (أم القرى).
           </p>
-          <span class="about-version">الإصدار 1.4.0</span>
+          <span class="about-version">الإصدار 1.4.1</span>
         </div>
       </div>
     </div>
@@ -627,20 +627,13 @@
       }
     });
 
-    // --- التحكم في نافذة حول ---
     const aboutToggleBtn = document.getElementById('aboutToggleBtn');
     const aboutModalOverlay = document.getElementById('aboutModalOverlay');
     const aboutCloseBtn = document.getElementById('aboutCloseBtn');
-    aboutToggleBtn.addEventListener('click', () => {
-      aboutModalOverlay.classList.add('show');
-    });
-    aboutCloseBtn.addEventListener('click', () => {
-      aboutModalOverlay.classList.remove('show');
-    });
+    aboutToggleBtn.addEventListener('click', () => aboutModalOverlay.classList.add('show'));
+    aboutCloseBtn.addEventListener('click', () => aboutModalOverlay.classList.remove('show'));
     aboutModalOverlay.addEventListener('click', (e) => {
-      if (e.target === aboutModalOverlay) {
-        aboutModalOverlay.classList.remove('show');
-      }
+      if (e.target === aboutModalOverlay) aboutModalOverlay.classList.remove('show');
     });
 
     let todayPrayerTimes = null;
@@ -720,7 +713,7 @@
       });
     }
 
-    // --- إحداثيات المدن السورية لضمان تطبيق Method 3 لحلب وسوريا ---
+    // إحداثيات المدن السورية لضمان تطبيق Method 3 لحلب وسوريا
     const syrianCities = [
       { name: 'حلب', lat: 36.2021, lon: 37.1343, radius: 60 },
       { name: 'دمشق', lat: 33.5138, lon: 36.2765, radius: 50 },
@@ -752,7 +745,6 @@
       return null;
     }
 
-    // تحديد الموقع ثم جلب أوقات الصلاة وفق طريقة البلد
     async function fetchPrayerTimes(lat, lon, approximate = false) {
       const date = new Date();
       const formattedDate = `${String(date.getDate()).padStart(2, '0')}-${String(date.getMonth() + 1).padStart(2, '0')}-${date.getFullYear()}`;
@@ -763,7 +755,7 @@
       let countryCode = '';
       let isSyria = false;
 
-      // التحقق أولاً من المدن السورية بالإحداثيات (أولوية مضمونة لحلب وسوريا)
+      // أولوية للمدن السورية عبر الإحداثيات
       const matchedSyrianCity = detectSyrianCity(lat, lon);
       if (matchedSyrianCity) {
         isSyria = true;
@@ -771,7 +763,6 @@
         method = 3;
         school = 0;
       } else {
-        // إذا لم يكن في نطاق المدن السورية، نستعلم من Nominatim
         try {
           const geoResponse = await fetch(
             `https://nominatim.openstreetmap.org/reverse?format=jsonv2&lat=${encodeURIComponent(lat)}&lon=${encodeURIComponent(lon)}&accept-language=ar`
@@ -844,7 +835,6 @@
       }
     }
 
-    // بديل عند رفض إذن الموقع أو عند فتح الصفحة عبر اتصال غير آمن (HTTP)
     async function useApproximateLocation() {
       locationText.style.display = 'inline-block';
       locationText.textContent = '📍 جارٍ تحديد موقعك التقريبي عبر الإنترنت...';
@@ -858,7 +848,6 @@
         await fetchPrayerTimes(data.latitude, data.longitude, true);
       } catch (error) {
         console.warn('تعذر تحديد الموقع عبر الإنترنت:', error);
-        // احتياطي أخير: حلب بدلاً من إسطنبول لضمان صحة توقيت سوريا
         locationText.textContent = '📍 تعذر تحديد موقعك؛ يتم عرض أوقات حلب مؤقتاً';
         await fetchPrayerTimes(36.2021, 37.1343, true);
       }
@@ -876,11 +865,7 @@
 
       navigator.geolocation.getCurrentPosition(
         (position) => {
-          fetchPrayerTimes(
-            position.coords.latitude,
-            position.coords.longitude,
-            false
-          );
+          fetchPrayerTimes(position.coords.latitude, position.coords.longitude, false);
         },
         (error) => {
           console.warn('تعذر الوصول إلى الموقع الدقيق:', error.message);
@@ -967,7 +952,6 @@
     }
     setInterval(updateCountdowns, 1000);
 
-    // ---------- توليد المناسبات الدينية ----------
     function generateEvents() {
       try {
         const eventsList = document.getElementById('eventsList');
